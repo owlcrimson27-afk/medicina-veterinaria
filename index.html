@@ -1,0 +1,3274 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="VetMed" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <title>VetMed — Clínica & Asistente Veterinario</title>
+  <meta name="description" content="Aplicación integral de medicina veterinaria: expedientes clínicos SOAP, calculadora de dosis por especie, fluidoterapia, RER/DER, agenda, triaje y toxicología." />
+  <script src="tailwindcss.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --background: #f4f7f7;
+      --content: #ffffff;
+      --card: #ffffff;
+      --sidebar: #edf2f2;
+      --border: #d5e0e0;
+      --card-border: #e3ebeb;
+      --foreground: #0f1f1f;
+      --muted-foreground: #4c6464;
+      --placeholder: #7a9191;
+      --code-foreground: #0f766e;
+      --primary: #0f766e;
+      --primary-foreground: #ffffff;
+      --secondary: #e3efef;
+      --secondary-foreground: #0f1f1f;
+      --accent: #0d9488;
+      --link: #0f766e;
+      --success: #15803d;
+      --warning: #b45309;
+      --error: #b91c1c;
+      --chart-1: #0f766e;
+      --chart-2: #0284c7;
+      --chart-3: #d97706;
+      --chart-4: #6366f1;
+      --chart-5: #059669;
+      --chart-6: #dc2626;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0b1414;
+        --content: #111d1d;
+        --card: #122020;
+        --sidebar: #0e1919;
+        --border: #243838;
+        --card-border: #1d2f2f;
+        --foreground: #e6f1f1;
+        --muted-foreground: #96b0b0;
+        --placeholder: #627d7d;
+        --code-foreground: #5eead4;
+        --primary: #14b8a6;
+        --primary-foreground: #06211e;
+        --secondary: #1b2f2f;
+        --secondary-foreground: #e6f1f1;
+        --accent: #2dd4bf;
+        --link: #2dd4bf;
+        --success: #4ade80;
+        --warning: #fbbf24;
+        --error: #f87171;
+        --chart-1: #2dd4bf;
+        --chart-2: #38bdf8;
+        --chart-3: #fbbf24;
+        --chart-4: #a5b4fc;
+        --chart-5: #34d399;
+        --chart-6: #f87171;
+      }
+    }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+      overscroll-behavior-y: contain;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--foreground);
+      min-height: 100%;
+    }
+    body {
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Semantic soft surfaces built strictly from host tokens */
+    .surface-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+    .surface-sub {
+      background: color-mix(in srgb, var(--foreground) 4%, transparent);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+    }
+    .surface-hover:hover {
+      background: color-mix(in srgb, var(--foreground) 5%, transparent);
+    }
+
+    /* Badges using semantic tokens for crisp light/dark contrast */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.3;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    .badge-primary {
+      background: color-mix(in srgb, var(--primary) 14%, transparent);
+      color: var(--primary);
+      border-color: color-mix(in srgb, var(--primary) 28%, transparent);
+    }
+    .badge-success {
+      background: color-mix(in srgb, var(--success) 14%, transparent);
+      color: var(--success);
+      border-color: color-mix(in srgb, var(--success) 28%, transparent);
+    }
+    .badge-warning {
+      background: color-mix(in srgb, var(--warning) 16%, transparent);
+      color: var(--warning);
+      border-color: color-mix(in srgb, var(--warning) 30%, transparent);
+    }
+    .badge-error {
+      background: color-mix(in srgb, var(--error) 14%, transparent);
+      color: var(--error);
+      border-color: color-mix(in srgb, var(--error) 28%, transparent);
+    }
+    .badge-neutral {
+      background: color-mix(in srgb, var(--foreground) 7%, transparent);
+      color: var(--muted-foreground);
+      border-color: var(--card-border);
+    }
+
+    /* Tinted callout boxes */
+    .callout-error {
+      background: color-mix(in srgb, var(--error) 10%, transparent);
+      border: 1px solid color-mix(in srgb, var(--error) 35%, transparent);
+      border-radius: 12px;
+    }
+    .callout-warning {
+      background: color-mix(in srgb, var(--warning) 11%, transparent);
+      border: 1px solid color-mix(in srgb, var(--warning) 35%, transparent);
+      border-radius: 12px;
+    }
+    .callout-success {
+      background: color-mix(in srgb, var(--success) 10%, transparent);
+      border: 1px solid color-mix(in srgb, var(--success) 32%, transparent);
+      border-radius: 12px;
+    }
+    .callout-primary {
+      background: color-mix(in srgb, var(--primary) 9%, transparent);
+      border: 1px solid color-mix(in srgb, var(--primary) 26%, transparent);
+      border-radius: 12px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.5rem 0.9rem;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: transform 100ms ease, background 150ms ease, border-color 150ms ease, opacity 150ms ease;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-foreground);
+    }
+    .btn-primary:hover { filter: brightness(1.06); }
+    .btn-secondary {
+      background: var(--card);
+      color: var(--foreground);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover {
+      background: color-mix(in srgb, var(--foreground) 6%, transparent);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted-foreground);
+    }
+    .btn-ghost:hover {
+      background: color-mix(in srgb, var(--foreground) 6%, transparent);
+      color: var(--foreground);
+    }
+    .btn-danger {
+      background: color-mix(in srgb, var(--error) 14%, transparent);
+      color: var(--error);
+      border-color: color-mix(in srgb, var(--error) 30%, transparent);
+    }
+    .btn-danger:hover {
+      background: color-mix(in srgb, var(--error) 22%, transparent);
+    }
+
+    /* Inputs */
+    .field {
+      width: 100%;
+      background: var(--content);
+      color: var(--foreground);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.5rem 0.75rem;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 140ms ease, box-shadow 140ms ease;
+    }
+    .field::placeholder { color: var(--placeholder); }
+    .field:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent);
+    }
+    select.field { cursor: pointer; }
+    textarea.field { resize: vertical; min-height: 68px; }
+
+    /* Nav items */
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.55rem 0.8rem;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted-foreground);
+      cursor: pointer;
+      transition: background 140ms ease, color 140ms ease;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    .nav-item:hover {
+      background: color-mix(in srgb, var(--foreground) 5%, transparent);
+      color: var(--foreground);
+    }
+    .nav-item.active {
+      background: color-mix(in srgb, var(--primary) 13%, transparent);
+      color: var(--primary);
+      border-color: color-mix(in srgb, var(--primary) 22%, transparent);
+    }
+
+    /* Subtabs */
+    .subtab {
+      padding: 0.45rem 0.85rem;
+      font-size: 13px;
+      font-weight: 500;
+      border-radius: 9px;
+      color: var(--muted-foreground);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 140ms ease, color 140ms ease;
+    }
+    .subtab:hover { color: var(--foreground); }
+    .subtab.active {
+      background: var(--card);
+      color: var(--foreground);
+      box-shadow: 0 1px 2px color-mix(in srgb, var(--foreground) 10%, transparent);
+      border: 1px solid var(--card-border);
+    }
+
+    /* Subtle animations */
+    @keyframes fadeUp {
+      from { opacity: 0.92; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .view-enter { animation: fadeUp 190ms ease-out; }
+
+    .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    /* Scrollbars */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb {
+      background: color-mix(in srgb, var(--muted-foreground) 28%, transparent);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: color-mix(in srgb, var(--muted-foreground) 45%, transparent);
+    }
+
+    /* Print */
+    @media print {
+      aside, header, .no-print { display: none !important; }
+      main { padding: 0 !important; }
+      .surface-card { border-color: #cbd5e1 !important; }
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased">
+
+  <div class="flex min-h-screen w-full">
+    <!-- Desktop Sidebar -->
+    <aside class="hidden md:flex md:flex-col md:w-60 shrink-0 bg-[var(--sidebar)] border-r border-[var(--border)] sticky top-0 h-screen">
+      <div class="px-5 py-5 border-b border-[var(--card-border)] flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
+             style="background: color-mix(in srgb, var(--primary) 15%, transparent); color: var(--primary); border: 1px solid color-mix(in srgb, var(--primary) 26%, transparent);">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 4.5a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z"/>
+            <path d="M18 6.5a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z"/>
+            <path d="M6.5 11.5a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z"/>
+            <path d="M21.5 12.5a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z"/>
+            <path d="M12 11c-2.6 0-5 2.5-5 5.2 0 1.9 1.4 3.3 3.1 3.3.8 0 1.4-.3 1.9-.3s1.1.3 1.9.3c1.7 0 3.1-1.4 3.1-3.3 0-2.7-2.4-5.2-5-5.2Z"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="font-semibold text-[15px] tracking-tight truncate">VetMed</div>
+          <div class="text-xs text-[var(--muted-foreground)] truncate">Asistente Clínico</div>
+        </div>
+      </div>
+
+      <nav class="flex-1 p-3 space-y-1 overflow-y-auto" aria-label="Navegación principal">
+        <button data-nav="inicio" class="nav-item w-full text-left active">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+          <span>Panel Clínico</span>
+        </button>
+        <button data-nav="pacientes" class="nav-item w-full text-left">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M15 2H9a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V3a1 1 0 0 0-1-1Z"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>
+          <span>Pacientes</span>
+          <span id="sidebar-patient-count" class="ml-auto text-xs tabular-nums text-[var(--muted-foreground)]">0</span>
+        </button>
+        <button data-nav="calculadoras" class="nav-item w-full text-left">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg>
+          <span>Calculadoras</span>
+        </button>
+        <button data-nav="agenda" class="nav-item w-full text-left">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/></svg>
+          <span>Agenda</span>
+          <span id="sidebar-appt-count" class="ml-auto text-xs tabular-nums text-[var(--muted-foreground)]">0</span>
+        </button>
+        <button data-nav="referencia" class="nav-item w-full text-left">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          <span>Triaje & Guía</span>
+        </button>
+      </nav>
+
+      <div class="p-3 border-t border-[var(--card-border)] space-y-2">
+        <button id="btn-quick-search-sidebar" class="btn btn-secondary w-full justify-between text-xs">
+          <span class="flex items-center gap-2 text-[var(--muted-foreground)]">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            Búsqueda rápida
+          </span>
+          <span class="font-mono text-xs text-[var(--muted-foreground)] px-1.5 py-0.5 rounded border border-[var(--card-border)]">⌘K</span>
+        </button>
+        <div class="flex items-center justify-between px-2 pt-1">
+          <span class="text-xs text-[var(--muted-foreground)]">Datos locales</span>
+          <button id="btn-reset-demo" class="text-xs text-[var(--link)] hover:underline cursor-pointer">Restablecer</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Header -->
+      <header class="sticky top-0 z-20 bg-[var(--background)]/95 backdrop-blur border-b border-[var(--border)]">
+        <div class="px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="md:hidden w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
+                 style="background: color-mix(in srgb, var(--primary) 15%, transparent); color: var(--primary);">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M11 4.5a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z"/><path d="M18 6.5a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z"/>
+                <path d="M6.5 11.5a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z"/><path d="M21.5 12.5a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z"/>
+                <path d="M12 11c-2.6 0-5 2.5-5 5.2 0 1.9 1.4 3.3 3.1 3.3.8 0 1.4-.3 1.9-.3s1.1.3 1.9.3c1.7 0 3.1-1.4 3.1-3.3 0-2.7-2.4-5.2-5-5.2Z"/>
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <h1 id="page-title" class="text-base sm:text-lg font-semibold tracking-tight truncate">Panel Clínico</h1>
+              <p id="page-subtitle" class="text-xs text-[var(--muted-foreground)] truncate hidden sm:block">Resumen operativo de consulta, pacientes y alertas del día.</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="btn-quick-search-mobile" class="md:hidden btn btn-secondary px-2.5" aria-label="Buscar">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            </button>
+            <button id="btn-new-appt-header" class="btn btn-secondary hidden sm:inline-flex">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              Nueva cita
+            </button>
+            <button id="btn-new-patient-header" class="btn btn-primary">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              <span class="hidden sm:inline">Nuevo paciente</span>
+              <span class="sm:hidden">Paciente</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Mobile Horizontal Navigation -->
+        <nav class="md:hidden flex items-center gap-1 px-3 pb-2.5 overflow-x-auto no-scrollbar" aria-label="Navegación móvil">
+          <button data-nav="inicio" class="nav-item py-1.5 px-3 text-xs active">Inicio</button>
+          <button data-nav="pacientes" class="nav-item py-1.5 px-3 text-xs">Pacientes</button>
+          <button data-nav="calculadoras" class="nav-item py-1.5 px-3 text-xs">Calculadoras</button>
+          <button data-nav="agenda" class="nav-item py-1.5 px-3 text-xs">Agenda</button>
+          <button data-nav="referencia" class="nav-item py-1.5 px-3 text-xs">Triaje & Guía</button>
+        </nav>
+      </header>
+
+      <!-- Main Dynamic Content -->
+      <main id="app-content" class="flex-1 p-4 sm:p-6 max-w-[1380px] w-full mx-auto min-w-0">
+        <!-- Rendered dynamically -->
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal Container -->
+  <div id="modal-root" class="fixed inset-0 z-50 hidden items-center justify-center p-4" style="background: color-mix(in srgb, var(--foreground) 35%, transparent); backdrop-filter: blur(2px);" role="dialog" aria-modal="true">
+    <div id="modal-panel" class="surface-card w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <!-- Populated dynamically -->
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-root" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 max-w-xs w-full pointer-events-none px-2"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'vetmed_clinic_state_v1';
+
+      // ============================================================
+      // REFERENCE DATA (Medically accurate veterinary constants)
+      // ============================================================
+      const SPECIES_META = {
+        Canino: {
+          label: 'Perro (Canino)',
+          short: 'Canino',
+          badge: 'badge-primary',
+          emoji: '🐕',
+          vitals: { temp: [37.5, 39.2], hr: [60, 140], rr: [10, 34], crt: [0, 2] },
+          fluidMaint: (w) => 132 * Math.pow(w, 0.75), // Fórmula alométrica AAHA/AAFP (mL/día)
+          fluidSimple: 60, // mL/kg/día (aprox. adulto mediano)
+          kFormula: 0.101 // BSA = K * kg^(2/3)
+        },
+        Felino: {
+          label: 'Gato (Felino)',
+          short: 'Felino',
+          badge: 'badge-success',
+          emoji: '🐈',
+          vitals: { temp: [38.1, 39.2], hr: [120, 220], rr: [16, 40], crt: [0, 2] },
+          fluidMaint: (w) => 80 * Math.pow(w, 0.75), // Fórmula alométrica AAHA/AAFP (mL/día)
+          fluidSimple: 50,
+          kFormula: 0.100
+        },
+        Conejo: {
+          label: 'Conejo (Lagomorfo)',
+          short: 'Conejo',
+          badge: 'badge-warning',
+          emoji: '🐇',
+          vitals: { temp: [38.6, 40.1], hr: [180, 350], rr: [30, 60], crt: [0, 2] },
+          fluidMaint: (w) => 100 * w, // ~100 mL/kg/día (rango 80–120 mL/kg/día en conejos)
+          fluidSimple: 100,
+          kFormula: 0.095
+        },
+        Ave: {
+          label: 'Ave (Psitácida)',
+          short: 'Ave',
+          badge: 'badge-neutral',
+          emoji: '🦜',
+          vitals: { temp: [40.0, 42.5], hr: [250, 600], rr: [35, 70], crt: [0, 2] },
+          fluidMaint: (w) => 50 * w,
+          fluidSimple: 50,
+          kFormula: 0.10
+        }
+      };
+
+      // Fuentes verificadas: Merck/MSD Veterinary Manual (2024–2026) y UC Davis CVET
+      const NORMAL_CONSTANTS_TABLE = [
+        { species: 'Perro (adulto)', temp: '37.5 – 39.2 °C', hr: '70 – 120 lpm*', rr: '18 – 34 rpm', crt: '< 2 seg', hct: '35 – 57 %', tp: '5.4 – 7.5 g/dL', bp: '110–160 / 60–90 mmHg' },
+        { species: 'Gato (adulto)', temp: '38.1 – 39.2 °C', hr: '120 – 140 lpm**', rr: '16 – 40 rpm', crt: '< 2 seg', hct: '30 – 45 %', tp: '6.0 – 7.9 g/dL', bp: '115–160 / 65–95 mmHg' },
+        { species: 'Conejo', temp: '38.6 – 40.1 °C', hr: '180 – 350 lpm', rr: '30 – 60 rpm', crt: '< 2 seg', hct: '33 – 50 %', tp: '5.4 – 7.5 g/dL', bp: '90–130 / 60–90 mmHg' },
+        { species: 'Ave (psitácida)', temp: '40.0 – 42.5 °C', hr: '250 – 600 lpm', rr: '35 – 70 rpm', crt: '< 2 seg', hct: '35 – 55 %', tp: '3.0 – 5.0 g/dL', bp: 'Variable por esp.' },
+        { species: 'Equino (adulto)', temp: '37.2 – 38.2 °C', hr: '28 – 40 lpm', rr: '10 – 14 rpm', crt: '< 2 seg', hct: '32 – 48 %', tp: '5.6 – 7.6 g/dL', bp: '100–140 / 60–90 mmHg' },
+        { species: 'Bovino (adulto)', temp: '38.0 – 39.2 °C', hr: '48 – 84 lpm', rr: '12 – 36 rpm***', crt: '< 2 seg', hct: '24 – 46 %', tp: '6.7 – 7.5 g/dL', bp: '110–150 / 70–100 mmHg' }
+      ];
+
+      // Formulario Veterinario (Verificado contra Merck/MSD Vet Manual, FDA/Zoetis inserts y UC Davis)
+      const DRUGS = [
+        {
+          id: 'amox-clav',
+          name: 'Amoxicilina + Ác. Clavulánico',
+          group: 'Antibiótico (Betalactámico)',
+          allergyTags: ['penicilina', 'amoxicilina', 'betalactámico', 'betalactamico'],
+          formulations: [
+            { label: 'Susp. vet. 62.5 mg/mL (Clavamox Drops)', conc: 62.5, unit: 'mL' },
+            { label: 'Susp. oral 31.25 mg/mL (156.25 mg/5 mL)', conc: 31.25, unit: 'mL' },
+            { label: 'Susp. oral 50 mg/mL (250 mg amox/5 mL)*', conc: 50, unit: 'mL' },
+            { label: 'Comprimido vet. 62.5 mg', conc: 62.5, unit: 'comp' },
+            { label: 'Comprimido vet. 125 mg', conc: 125, unit: 'comp' },
+            { label: 'Comprimido vet. 250 mg', conc: 250, unit: 'comp' },
+            { label: 'Comprimido vet. 500 mg', conc: 500, unit: 'comp' },
+            { label: 'Inyectable vet. 175 mg/mL (Synulox SC)', conc: 175, unit: 'mL' }
+          ],
+          species: {
+            Canino: { min: 12.5, max: 25, def: 12.5, route: 'VO / SC', freq: 'cada 12 h', note: 'Prospecto FDA/Zoetis: 12.5 mg/kg c/12 h (13.75 mg/kg en gingivitis; hasta 25 mg/kg en pioderma refractaria). *Si usa suspensión humana (solo amox declarada), confirmar relación amox:clav (4:1 vs 7:1). Dar con alimento.' },
+            Felino: { min: 12.5, max: 20, def: 12.5, route: 'VO / SC', freq: 'cada 12 h', note: 'Prospecto Zoetis: dosis estándar 62.5 mg totales por gato adulto c/12 h (o 12.5–20 mg/kg c/12 h). No triturar si se evita el sabor amargo.' },
+            Conejo: { blocked: true, note: 'CONTRAINDICADO vía oral en conejos: provoca disbiosis cecal grave y enterotoxemia potencialmente fatal.' }
+          }
+        },
+        {
+          id: 'meloxicam',
+          name: 'Meloxicam',
+          group: 'AINE / Analgésico',
+          allergyTags: ['aine', 'meloxicam', 'antiinflamatorio'],
+          formulations: [
+            { label: 'Suspensión oral 1.5 mg/mL (perros)', conc: 1.5, unit: 'mL', defaultFor: ['Canino', 'Conejo'] },
+            { label: 'Suspensión oral 0.5 mg/mL (gatos)', conc: 0.5, unit: 'mL', defaultFor: ['Felino'] },
+            { label: 'Inyectable 5 mg/mL (SC/IV)', conc: 5, unit: 'mL' }
+          ],
+          species: {
+            Canino: { min: 0.1, max: 0.2, def: 0.1, route: 'VO / SC', freq: 'cada 24 h', note: 'Prospecto FDA (Metacam/Loxicom): carga día 1 = 0.2 mg/kg; mantenimiento = 0.1 mg/kg c/24 h. Asegurar hidratación; NO combinar con corticoides ni otros AINEs.' },
+            Felino: { min: 0.01, max: 0.1, def: 0.05, route: 'VO / SC', freq: 'cada 24 h', note: 'PRECAUCIÓN: Merck lista 0.1–0.3 mg/kg SC dosis única o 0.01–0.03 mg/kg VO c/24 h; guías ISFM/UE usan 0.05 mg/kg VO mantenimiento (off-label oral en EE.UU.). Evaluar función renal e hidratación.' },
+            Conejo: { min: 0.3, max: 0.6, def: 0.4, route: 'VO / SC', freq: 'cada 12–24 h', note: 'Rango UC Davis / RWAF (0.3–0.6 mg/kg). Buena tolerancia en conejos hidratados; suele requerir dosis más altas que en carnívoros.' }
+          }
+        },
+        {
+          id: 'enrofloxacina',
+          name: 'Enrofloxacina',
+          group: 'Antibiótico (Fluoroquinolona)',
+          allergyTags: ['quinolona', 'enrofloxacina', 'fluoroquinolona'],
+          formulations: [
+            { label: 'Inyectable 25 mg/mL (2.5%)', conc: 25, unit: 'mL' },
+            { label: 'Inyectable 50 mg/mL (5%)', conc: 50, unit: 'mL' },
+            { label: 'Comprimido 50 mg', conc: 50, unit: 'comp' },
+            { label: 'Comprimido 150 mg', conc: 150, unit: 'comp' }
+          ],
+          species: {
+            Canino: { min: 5, max: 20, def: 5, route: 'VO / SC / IM / IV lenta', freq: 'cada 24 h', note: 'Merck / Baytril: 5–20 mg/kg c/24 h según patógeno. Evitar en cachorros en crecimiento (lesión del cartílago articular). Diluir antes de IV lenta.' },
+            Felino: { min: 2.5, max: 5, def: 5, route: 'VO / SC / IV lenta', freq: 'cada 24 h', note: 'LÍMITE CRÍTICO: NO exceder 5 mg/kg/día en gatos (Merck/FDA) por riesgo de degeneración retiniana aguda y ceguera irreversible.' },
+            Conejo: { min: 5, max: 10, def: 10, route: 'VO / SC', freq: 'cada 12 h', note: 'Segura para flora cecal. Evitar inyección SC repetida sin diluir (riesgo de necrosis cutánea estéril).' },
+            Ave: { min: 15, max: 20, def: 15, route: 'VO / IM', freq: 'cada 12 h', note: 'Merck (aves de compañía): 15–20 mg/kg VO/IM c/12 h. Monitorizar hidratación y evitar en polluelos.' }
+          }
+        },
+        {
+          id: 'cefalexina',
+          name: 'Cefalexina',
+          group: 'Antibiótico (Cefalosporina 1ª gen.)',
+          allergyTags: ['cefalosporina', 'cefalexina', 'penicilina'],
+          formulations: [
+            { label: 'Suspensión oral 50 mg/mL (250 mg/5 mL)', conc: 50, unit: 'mL' },
+            { label: 'Comprimido 250 mg', conc: 250, unit: 'comp' },
+            { label: 'Comprimido 500 mg', conc: 500, unit: 'comp' }
+          ],
+          species: {
+            Canino: { min: 15, max: 30, def: 22, route: 'VO', freq: 'cada 12 h', note: 'Merck: 20–30 mg/kg c/12 h en pioderma (rango general 15–45 mg/kg c/6–12 h). Posible reactividad cruzada leve en alérgicos a penicilinas.' },
+            Felino: { min: 15, max: 25, def: 20, route: 'VO', freq: 'cada 12 h', note: 'Administrar con alimento para minimizar vómito o hipersalivación.' },
+            Conejo: { blocked: true, note: 'CONTRAINDICADO vía oral en conejos: riesgo severo de disbiosis intestinal y enterotoxemia.' }
+          }
+        },
+        {
+          id: 'metronidazol',
+          name: 'Metronidazol',
+          group: 'Antibiótico / Antiprotozoario',
+          allergyTags: ['metronidazol', 'nitroimidazol'],
+          formulations: [
+            { label: 'Suspensión oral 50 mg/mL (250 mg/5 mL)', conc: 50, unit: 'mL' },
+            { label: 'Comprimido 250 mg', conc: 250, unit: 'comp' },
+            { label: 'Comprimido 500 mg', conc: 500, unit: 'comp' },
+            { label: 'Solución IV 5 mg/mL', conc: 5, unit: 'mL' }
+          ],
+          species: {
+            Canino: { min: 10, max: 25, def: 12.5, route: 'VO / IV', freq: 'cada 12 h', note: 'Anaerobios/GI: 10–15 mg/kg c/12 h. Giardia: 15–25 mg/kg c/12–24 h (5 días). Evitar >30–60 mg/kg/día por riesgo de neurotoxicidad vestibular.' },
+            Felino: { min: 10, max: 15, def: 10, route: 'VO', freq: 'cada 12 h', note: 'Sabor muy amargo; preferir benzoato de metronidazol o cápsulas recubiertas. Reducir dosis en hepatopatía.' },
+            Conejo: { min: 20, max: 20, def: 20, route: 'VO', freq: 'cada 12 h', note: 'Indicado específicamente para infecciones anaerobias confirmadas (rango reportado 20 mg/kg c/12 h).' }
+          }
+        },
+        {
+          id: 'doxiciclina',
+          name: 'Doxiciclina',
+          group: 'Antibiótico (Tetraciclina)',
+          allergyTags: ['tetraciclina', 'doxiciclina'],
+          formulations: [
+            { label: 'Suspensión oral 10 mg/mL', conc: 10, unit: 'mL' },
+            { label: 'Comprimido 100 mg', conc: 100, unit: 'comp' },
+            { label: 'Comprimido 50 mg', conc: 50, unit: 'comp' }
+          ],
+          species: {
+            Canino: { min: 5, max: 10, def: 5, route: 'VO', freq: 'cada 12–24 h', note: 'ISCAID respiratorio: 5 mg/kg c/12 h. Ehrlichia canis: 10 mg/kg c/24 h (o 5 mg/kg c/12 h) × 28 días.' },
+            Felino: { min: 5, max: 10, def: 10, route: 'VO', freq: 'cada 24 h (o c/12 h)', note: 'OBLIGATORIO (Merck): administrar alimento o al menos 6 mL de agua tras cada comprimido sólido para prevenir esofagitis y estenosis esofágica.' },
+            Ave: { min: 25, max: 50, def: 25, route: 'VO', freq: 'cada 12–24 h', note: 'Tratamiento de elección en clamidiosis aviar (ajustar dosis y duración según especie psitácida).' }
+          }
+        },
+        {
+          id: 'maropitant',
+          name: 'Maropitant (Cerenia)',
+          group: 'Antiemético (Antagonista NK-1)',
+          allergyTags: ['maropitant'],
+          formulations: [
+            { label: 'Inyectable 10 mg/mL (SC / IV lenta)', conc: 10, unit: 'mL' },
+            { label: 'Comprimido 16 mg', conc: 16, unit: 'comp' },
+            { label: 'Comprimido 24 mg', conc: 24, unit: 'comp' },
+            { label: 'Comprimido 60 mg', conc: 60, unit: 'comp' }
+          ],
+          species: {
+            Canino: { min: 1, max: 2, def: 1, route: 'SC / IV lenta / VO', freq: 'cada 24 h', note: 'Zoetis/Cerenia: 1 mg/kg SC/IV lenta (hasta 5 días) o 2 mg/kg VO (vómito agudo). Cinetosis: 8 mg/kg VO (máx. 2 días). Refrigerado reduce el ardor SC.' },
+            Felino: { min: 1, max: 1, def: 1, route: 'SC / IV lenta / VO', freq: 'cada 24 h', note: 'Zoetis/FDA: 1 mg/kg SC/IV c/24 h. Aplicar frío para disminuir molestia en el punto de inyección.' }
+          }
+        },
+        {
+          id: 'ondansetron',
+          name: 'Ondansetrón',
+          group: 'Antiemético (Antagonista 5-HT3)',
+          allergyTags: ['ondansetron'],
+          formulations: [
+            { label: 'Inyectable 2 mg/mL (IV lenta)', conc: 2, unit: 'mL' },
+            { label: 'Comprimido 4 mg', conc: 4, unit: 'comp' },
+            { label: 'Comprimido 8 mg', conc: 8, unit: 'comp' }
+          ],
+          species: {
+            Canino: { min: 0.1, max: 1, def: 0.5, route: 'IV / VO', freq: 'cada 8–12 h', note: 'Rango clásico Merck: 0.1–0.2 mg/kg VO c/12–24 h (0.1–0.15 IV). Protocolos actuales de cuidados críticos/pancreatitis: 0.5–1 mg/kg IV/VO c/8–12 h.' },
+            Felino: { min: 0.1, max: 1, def: 0.5, route: 'IV / VO', freq: 'cada 8–12 h', note: 'Bien tolerado en felinos con náusea refractaria o lipidosis hepática (dosis frecuente 0.5 mg/kg c/8–12 h).' }
+          }
+        },
+        {
+          id: 'gabapentina',
+          name: 'Gabapentina',
+          group: 'Analgésico Neuropático / Ansiolítico',
+          allergyTags: ['gabapentina'],
+          formulations: [
+            { label: 'Cápsula 100 mg', conc: 100, unit: 'comp' },
+            { label: 'Cápsula 300 mg', conc: 300, unit: 'comp' },
+            { label: 'Solución sin xilitol 50 mg/mL', conc: 50, unit: 'mL' }
+          ],
+          species: {
+            Canino: { min: 10, max: 20, def: 10, route: 'VO', freq: 'cada 8–12 h', note: 'Titular según efecto y sedación. VERIFICAR que las soluciones líquidas humanas NO contengan xilitol (altamente tóxico en perros).' },
+            Felino: { min: 5, max: 10, def: 10, route: 'VO', freq: 'cada 8–12 h', note: 'Para ansiólisis pre-consulta: 50–100 mg totales por gato, 90–120 min antes del traslado.' }
+          }
+        },
+        {
+          id: 'prednisolona',
+          name: 'Prednisolona',
+          group: 'Corticosteroide',
+          allergyTags: ['corticoide', 'prednisolona', 'prednisona'],
+          formulations: [
+            { label: 'Comprimido 5 mg', conc: 5, unit: 'comp' },
+            { label: 'Comprimido 20 mg', conc: 20, unit: 'comp' },
+            { label: 'Suspensión oral 3 mg/mL', conc: 3, unit: 'mL' }
+          ],
+          species: {
+            Canino: { min: 0.5, max: 2, def: 0.5, route: 'VO', freq: 'cada 12–24 h', note: 'Antiinflamatorio: 0.5–1 mg/kg/día. Inmunosupresor: 2 mg/kg/día. Reducir gradualmente tras uso prolongado. NO combinar con AINEs.' },
+            Felino: { min: 1, max: 2, def: 1, route: 'VO', freq: 'cada 24 h', note: 'Preferir prednisolona sobre prednisona en gatos por mejor conversión/biodisponibilidad oral.' }
+          }
+        },
+        {
+          id: 'carprofeno',
+          name: 'Carprofeno',
+          group: 'AINE / Analgésico',
+          allergyTags: ['aine', 'carprofeno', 'antiinflamatorio'],
+          formulations: [
+            { label: 'Comprimido 25 mg', conc: 25, unit: 'comp' },
+            { label: 'Comprimido 75 mg', conc: 75, unit: 'comp' },
+            { label: 'Inyectable 50 mg/mL (SC)', conc: 50, unit: 'mL' }
+          ],
+          species: {
+            Canino: { min: 2.2, max: 4.4, def: 2.2, route: 'VO / SC', freq: 'c/12 h (2.2) o c/24 h (4.4)', note: 'Controlar perfil hepático y renal en tratamientos crónicos (osteoartritis). NO mezclar con corticoides ni otros AINEs.' },
+            Felino: { blocked: true, note: 'Uso repetido contraindicado en gatos por riesgo de toxicidad renal y hepática grave. Usar alternativas aprobadas para felinos.' }
+          }
+        },
+        {
+          id: 'furosemida',
+          name: 'Furosemida',
+          group: 'Diurético de Asa',
+          allergyTags: ['furosemida', 'sulfonamida'],
+          formulations: [
+            { label: 'Inyectable 50 mg/mL (IV/IM)', conc: 50, unit: 'mL' },
+            { label: 'Comprimido 12.5 mg', conc: 12.5, unit: 'comp' },
+            { label: 'Comprimido 40 mg', conc: 40, unit: 'comp' }
+          ],
+          species: {
+            Canino: { min: 1, max: 4, def: 2, route: 'VO / IV / IM', freq: 'cada 8–12 h', note: 'Merck (cardíaco): inicio crónico típico 2 mg/kg VO c/12 h (rango 1–6 mg/kg; máx. 12 mg/kg/día). Agudo: 2–4 mg/kg IV/IM. Vigilar K⁺ y creatinina.' },
+            Felino: { min: 0.5, max: 2, def: 1.5, route: 'VO / IV / IM', freq: 'cada 12–24 h', note: 'Merck: crónico 1–2 mg/kg VO c/12–24 h (máx. 6 mg/kg/día). Agudo 0.5–2 mg/kg IV/IM. Sensibles a deshidratación e hipopotasemia.' }
+          }
+        },
+        {
+          id: 'tramadol',
+          name: 'Tramadol',
+          group: 'Analgésico Atípico',
+          allergyTags: ['tramadol', 'opioide'],
+          formulations: [
+            { label: 'Comprimido 50 mg', conc: 50, unit: 'comp' },
+            { label: 'Inyectable 50 mg/mL', conc: 50, unit: 'mL' },
+            { label: 'Gotas orales 100 mg/mL', conc: 100, unit: 'mL' }
+          ],
+          species: {
+            Canino: { min: 2, max: 5, def: 3, route: 'VO / IV', freq: 'cada 8–12 h', note: 'Eliminación más rápida y eficacia variable en perros por baja formación del metabolito M1 (Merck); preferir analgesia multimodal.' },
+            Felino: { min: 1, max: 2, def: 2, route: 'VO', freq: 'cada 12 h', note: 'Sabor intensamente amargo (sialorrea profusa); considerar buprenorfina u otras opciones.' }
+          }
+        },
+        {
+          id: 'buprenorfina',
+          name: 'Buprenorfina',
+          group: 'Opioide (Agonista parcial μ)',
+          allergyTags: ['opioide', 'buprenorfina'],
+          formulations: [
+            { label: 'Inyectable 0.3 mg/mL', conc: 0.3, unit: 'mL' }
+          ],
+          species: {
+            Canino: { min: 0.01, max: 0.02, def: 0.015, route: 'IV / IM', freq: 'cada 6–8 h', note: 'Ideal para dolor leve a moderado; inicio de acción lento (~30–45 min IV).' },
+            Felino: { min: 0.02, max: 0.03, def: 0.02, route: 'Transmucosa oral / IV / IM', freq: 'cada 8 h', note: 'Excelente absorción transmucosa bucal en gatos gracias al pH salival alcalino felino.' }
+          }
+        }
+      ];
+
+      // Referencia de Toxicología (Verificada contra Merck/MSD Veterinary Manual)
+      const TOXINS = [
+        {
+          name: 'Chocolate / Teobromina',
+          affected: 'Perros (mayor riesgo), Gatos',
+          severity: 'Alta',
+          toxicDose: 'Perro: leves >20 mg/kg · cardiotoxicidad 40–50 mg/kg · convulsiones ≥60 mg/kg · DL50: 100–200 mg/kg',
+          signs: 'Vómito, diarrea, polidipsia, inquietud, taquicardia, arritmias, tremores musculares y convulsiones.',
+          protocol: 'Emesis si ingestión <2–4 h y animal consciente. Carbón activado repetido (recirculación enterohepática). Fluidoterapia IV, control de arritmias (betabloqueantes) y benzodiacepinas si convulsiones.'
+        },
+        {
+          name: 'Lirios (Lilium / Hemerocallis)',
+          affected: 'Gatos (FATAL — toda la planta y polen)',
+          severity: 'Crítica',
+          toxicDose: '1–2 hojas, pétalos, polen o incluso agua del florero',
+          signs: 'Vómito temprano (0–6 h), letargo, anorexia, poliuria seguida de oliguria/anuria e insuficiencia renal aguda (24–72 h).',
+          protocol: 'URGENCIA INMEDIATA. Descontaminación GI temprana (emesis + carbón activado). Fluidoterapia IV agresiva durante mínimo 48 h y monitoreo seriado de creatinina, BUN y producción urinaria.'
+        },
+        {
+          name: 'Xilitol (edulcorante sin azúcar)',
+          affected: 'Perros (NO tóxico en gatos)',
+          severity: 'Crítica',
+          toxicDose: 'Perro: hipoglucemia >0.1 g/kg · necrosis hepática >0.5 g/kg',
+          signs: 'Debilidad, ataxia, vómito, colapso, convulsiones por hipoglucemia rápida (30–60 min), ictericia y coagulopatía. Gatos no presentan toxicidad.',
+          protocol: 'Control inmediato de glucemia. Bolo de dextrosa IV e infusión continua si hipoglucemia. Hepatoprotectores (N-acetilcisteína / SAMe). Monitoreo de enzimas hepáticas y coagulación 48–72 h.'
+        },
+        {
+          name: 'Uvas y Pasas (Ácido tartárico)',
+          affected: 'Perros (idiosincrásico)',
+          severity: 'Alta',
+          toxicDose: 'Dosis tóxica variable; tratar ante cualquier cantidad sospechosa',
+          signs: 'Vómito en las primeras 6–12 h, letargo, dolor abdominal, deshidratación, oliguria/anuria (lesión renal aguda).',
+          protocol: 'Emesis incluso tardía (las uvas permanecen horas en estómago) + carbón activado. Fluidoterapia IV 48 h y control de función renal (creatinina, SDMA, electrolitos).'
+        },
+        {
+          name: 'Paracetamol / Acetaminofén',
+          affected: 'Gatos (muy sensibles), Perros',
+          severity: 'Crítica',
+          toxicDose: 'Gato: signos desde 10 mg/kg; toxicosis general 40–50 mg/kg (letal 50–100 mg/kg) · Perro: toxicosis aguda >100 mg/kg',
+          signs: 'Gato: cianosis, mucosas color chocolate/marrón (metahemoglobinemia), edema facial/plantar, cuerpos de Heinz. Perro: ictericia y hepatotoxicidad.',
+          protocol: 'N-acetilcisteína (NAC) IV/VO urgente (antídoto). Vitamina C como coadyuvante. Oxigenoterapia en metahemoglobinemia, fluidoterapia IV y manejo sin estrés.'
+        },
+        {
+          name: 'Ibuprofeno / Naproxeno (AINEs humanos)',
+          affected: 'Perros, Gatos (~2× más sensibles)',
+          severity: 'Alta',
+          toxicDose: 'Ibuprofeno perro: GI leve desde 25–50 mg/kg (común 100–125) · Renal 175–300 mg/kg · SNC >400 · Letal >600 mg/kg',
+          signs: 'Vómito hemorrágico, melena, dolor abdominal, úlceras gástricas, letargo, daño renal agudo o convulsiones a dosis altas. Gatos afectados a ~50% de la dosis canina.',
+          protocol: 'Emesis + carbón activado si reciente. Protectores gástricos (omeprazol, sucralfato, misoprostol) y fluidoterapia IV agresiva 48 h.'
+        },
+        {
+          name: 'Permetrina (pipetas caninas en gatos)',
+          affected: 'Gatos',
+          severity: 'Crítica',
+          toxicDose: 'Exposición dérmica u oral mínima (pipetas spot-on caninas)',
+          signs: 'Fasciculaciones, tremores intensos, hipertermia, sialorrea, ataxia y convulsiones.',
+          protocol: 'Bañar de inmediato con agua tibia y detergente lavaplatos suave. Control de tremores con metocarbamol IV y soporte térmico/fluidoterapia. Evitar benzodiacepinas como monoterapia.'
+        },
+        {
+          name: 'Raticidas Anticoagulantes',
+          affected: 'Perros, Gatos',
+          severity: 'Alta',
+          toxicDose: 'Varía según generación (brodifacoum/bromadiolona más potentes)',
+          signs: 'Signos diferidos 2–5 días: mucosas pálidas, disnea (hemotórax), hematomas, epistaxis, melena, letargo.',
+          protocol: 'Emesis si ingestión <4 h. Controlar PT/aPTT a las 48–72 h. Antídoto específico: Vitamina K1 (fitonadiona) por 2–4 semanas según compuesto. Transfusión si hemorragia activa.'
+        },
+        {
+          name: 'Cebolla, Ajo y Cebollino (Allium)',
+          affected: 'Gatos (muy sensibles), Perros',
+          severity: 'Moderada',
+          toxicDose: 'Perro: >15–30 g/kg · Gato: >5 g/kg (mayor sensibilidad)',
+          signs: 'Vómito, diarrea, debilidad, mucosas pálidas/ictéricas, hemoglobinuria (anemia hemolítica con cuerpos de Heinz).',
+          protocol: 'Descontaminación si reciente. Monitoreo de hematocrito y reticulocitos durante 3–5 días. Fluidoterapia y transfusión en anemia severa.'
+        },
+        {
+          name: 'Etilenglicol (Anticongelante)',
+          affected: 'Perros, Gatos (todas las especies)',
+          severity: 'Crítica',
+          toxicDose: 'Dosis mínima letal (puro, Merck): Gato 1.4 mL/kg · Perro 4.4–6.6 mL/kg · Bovino 2–10 mL/kg · Aves 7–8 mL/kg',
+          signs: 'Fase 1 (0–12 h): "ebriedad", ataxia, poliuria/polidipsia. Fase 2–3 (12–72 h): acidosis metabólica, oliguria, falla renal aguda.',
+          protocol: 'Emergencia vital: Fomepizol (4-MP) o infusión controlada de etanol IV. Fluidoterapia IV y corrección de acidosis. El pronóstico cae drásticamente tras 8–12 h.'
+        }
+      ];
+
+      // ============================================================
+      // SEED STATE (Realistic Latin American / Costa Rica clinic data)
+      // ============================================================
+      function getTodayISO(offsetDays = 0) {
+        const d = new Date();
+        d.setDate(d.getDate() + offsetDays);
+        return d.toISOString().split('T')[0];
+      }
+
+      function createSeedState() {
+        return {
+          patients: [
+            {
+              id: 'p-luna',
+              name: 'Luna',
+              species: 'Canino',
+              breed: 'Golden Retriever',
+              sex: 'Hembra esterilizada',
+              birthDate: '2022-09-14',
+              weight: 28.4,
+              microchip: '985141002384912',
+              allergies: 'Penicilina',
+              owner: 'Sofía Vargas',
+              phone: '+506 8842-1190',
+              notes: 'Paciente dócil. Control preventivo anual y seguimiento dermatológico estacional.',
+              weights: [
+                { date: getTodayISO(-180), kg: 26.8 },
+                { date: getTodayISO(-120), kg: 27.3 },
+                { date: getTodayISO(-60), kg: 27.9 },
+                { date: getTodayISO(-14), kg: 28.2 },
+                { date: getTodayISO(0), kg: 28.4 }
+              ],
+              consultations: [
+                {
+                  id: 'c-101',
+                  date: getTodayISO(-14),
+                  reason: 'Prurito ótico y sacudidas de cabeza',
+                  vitals: { temp: 38.6, hr: 98, rr: 22, crt: 1.5, weight: 28.2 },
+                  s: 'Tutora refiere sacudidas de cabeza y olor fétido en oído izquierdo desde hace 4 días.',
+                  o: 'Conducto auditivo izquierdo eritematoso con secreción ceruminosa oscura. Citología: abundante Malassezia spp.',
+                  a: 'Otitis externa levaduriforme unilateral izquierda.',
+                  p: 'Limpieza ótica con solución tris-EDTA c/24 h × 5 días. Gotas óticas con miconazol/polimixina/prednisolona c/12 h × 10 días. Control en 14 días.'
+                },
+                {
+                  id: 'c-102',
+                  date: getTodayISO(-120),
+                  reason: 'Revisión anual y vacunación',
+                  vitals: { temp: 38.4, hr: 92, rr: 20, crt: 1.5, weight: 27.3 },
+                  s: 'Sin síntomas reportados. Apetito y heces normales.',
+                  o: 'Examen físico sin alteraciones. BCS 5/9. Mucosas rosadas húmedas.',
+                  a: 'Paciente sana.',
+                  p: 'Refuerzo de Séxtuple (DHPP+L) y desparasitación interna con fenbendazol/praziquantel.'
+                }
+              ],
+              vaccines: [
+                { id: 'v-1', name: 'Séxtuple (DHPP+L)', date: getTodayISO(-120), nextDue: getTodayISO(245), lot: 'L2408A' },
+                { id: 'v-2', name: 'Rabia', date: getTodayISO(-350), nextDue: getTodayISO(15), lot: 'RB991C' },
+                { id: 'v-3', name: 'Bordetella (Tos de las perreras)', date: getTodayISO(-180), nextDue: getTodayISO(185), lot: 'BD442' }
+              ]
+            },
+            {
+              id: 'p-milo',
+              name: 'Milo',
+              species: 'Felino',
+              breed: 'Común Europeo',
+              sex: 'Macho castrado',
+              birthDate: '2024-04-02',
+              weight: 4.6,
+              microchip: '985141005512844',
+              allergies: '',
+              owner: 'Carlos Mora',
+              phone: '+506 8711-3409',
+              notes: 'Indoor estricto. Se estresa fácilmente en sala de espera (usar feromonas y manta).',
+              weights: [
+                { date: getTodayISO(-150), kg: 4.2 },
+                { date: getTodayISO(-90), kg: 4.4 },
+                { date: getTodayISO(-30), kg: 4.5 },
+                { date: getTodayISO(-3), kg: 4.6 }
+              ],
+              consultations: [
+                {
+                  id: 'c-201',
+                  date: getTodayISO(-3),
+                  reason: 'Control urinario / polaquiuria',
+                  vitals: { temp: 38.7, hr: 186, rr: 30, crt: 1.5, weight: 4.6 },
+                  s: 'Acude al arenero con frecuencia, orina pequeñas cantidades sin obstrucción.',
+                  o: 'Vejiga pequeña y blanda a la palpación. Sin dolor renal. EGO: densidad 1.048, pH 6.5, escasos eritrocitos, sin cristales.',
+                  a: 'Cistitis idiopática felina (CIF) no obstructiva probable.',
+                  p: 'Aumentar hidratación (dieta húmeda + fuente de agua), enriquecimiento ambiental, feromonas y buprenorfina transmucosa 0.02 mg/kg c/8 h × 3 días.'
+                }
+              ],
+              vaccines: [
+                { id: 'v-4', name: 'Triple Felina (FVRCP)', date: getTodayISO(-90), nextDue: getTodayISO(275), lot: 'FV712' },
+                { id: 'v-5', name: 'Leucemia Felina (FeLV)', date: getTodayISO(-380), nextDue: getTodayISO(-15), lot: 'FL305' },
+                { id: 'v-6', name: 'Rabia', date: getTodayISO(-200), nextDue: getTodayISO(165), lot: 'RB812' }
+              ]
+            },
+            {
+              id: 'p-rocco',
+              name: 'Rocco',
+              species: 'Canino',
+              breed: 'Bulldog Francés',
+              sex: 'Macho entero',
+              birthDate: '2021-11-20',
+              weight: 12.8,
+              microchip: '985141008742110',
+              allergies: '',
+              owner: 'Mariana Solís',
+              phone: '+506 8320-7741',
+              notes: 'Estenosis nasal leve (síndrome braquicefálico). Evitar calor excesivo y estrés en manipulación.',
+              weights: [
+                { date: getTodayISO(-120), kg: 13.4 },
+                { date: getTodayISO(-60), kg: 13.1 },
+                { date: getTodayISO(-10), kg: 12.8 }
+              ],
+              consultations: [
+                {
+                  id: 'c-301',
+                  date: getTodayISO(-10),
+                  reason: 'Seguimiento de plan de control de peso',
+                  vitals: { temp: 38.9, hr: 112, rr: 28, crt: 1.5, weight: 12.8 },
+                  s: 'Mejor tolerancia al paseo corto. Tutora mantiene dieta controlada.',
+                  o: 'BCS bajó de 7/9 a 6/9. Estridor inspiratorio leve en reposo, sin cianosis.',
+                  a: 'Sobrepeso en mejoría y síndrome braquicefálico estable.',
+                  p: 'Continuar con dieta hipocalórica (meta 11.8 kg). Reevaluar en 4 semanas.'
+                }
+              ],
+              vaccines: [
+                { id: 'v-7', name: 'Séxtuple (DHPP+L)', date: getTodayISO(-60), nextDue: getTodayISO(305), lot: 'L2501B' },
+                { id: 'v-8', name: 'Rabia', date: getTodayISO(-60), nextDue: getTodayISO(305), lot: 'RB102D' }
+              ]
+            },
+            {
+              id: 'p-canela',
+              name: 'Canela',
+              species: 'Canino',
+              breed: 'Mestiza',
+              sex: 'Hembra esterilizada',
+              birthDate: '2016-12-01',
+              weight: 18.2,
+              microchip: '985141001109223',
+              allergies: 'Tramadol',
+              owner: 'Lucía Fernández',
+              phone: '+506 8991-6520',
+              notes: 'Osteoartritis crónica bilateral de cadera. Perfil bioquímico semestral.',
+              weights: [
+                { date: getTodayISO(-180), kg: 18.9 },
+                { date: getTodayISO(-90), kg: 18.6 },
+                { date: getTodayISO(-20), kg: 18.2 }
+              ],
+              consultations: [
+                {
+                  id: 'c-401',
+                  date: getTodayISO(-20),
+                  reason: 'Control de osteoartritis y perfil renal',
+                  vitals: { temp: 38.3, hr: 88, rr: 18, crt: 1.5, weight: 18.2 },
+                  s: 'Se levanta con más facilidad en las mañanas. Buen apetito.',
+                  o: 'Leve crepitación a la extensión coxofemoral derecha. Creatinina 1.1 mg/dL, ALT normal.',
+                  a: 'Osteoartritis controlada con buena tolerancia hepatorrenal.',
+                  p: 'Mantener carprofeno 2.2 mg/kg c/12 h con comida, omega-3 EPA/DHA y fisioterapia semanal.'
+                }
+              ],
+              vaccines: [
+                { id: 'v-9', name: 'Séxtuple (DHPP+L)', date: getTodayISO(-358), nextDue: getTodayISO(7), lot: 'L2311X' },
+                { id: 'v-10', name: 'Rabia', date: getTodayISO(-180), nextDue: getTodayISO(185), lot: 'RB701' }
+              ]
+            },
+            {
+              id: 'p-nieve',
+              name: 'Nieve',
+              species: 'Conejo',
+              breed: 'Holland Lop',
+              sex: 'Hembra esterilizada',
+              birthDate: '2023-10-15',
+              weight: 1.9,
+              microchip: '',
+              allergies: '',
+              owner: 'Diego Herrera',
+              phone: '+506 8456-2093',
+              notes: 'Control odontológico trimestral. Alimentación base: 80% heno timothy.',
+              weights: [
+                { date: getTodayISO(-90), kg: 1.85 },
+                { date: getTodayISO(-45), kg: 1.88 },
+                { date: getTodayISO(-7), kg: 1.9 }
+              ],
+              consultations: [
+                {
+                  id: 'c-501',
+                  date: getTodayISO(-7),
+                  reason: 'Revisión dental preventiva',
+                  vitals: { temp: 39.1, hr: 224, rr: 44, crt: 1.5, weight: 1.9 },
+                  s: 'Come heno normalmente. Heces abundantes y redondeadas.',
+                  o: 'Incisivos alineados. Espículas molares mínimas sin ulceración lingual.',
+                  a: 'Oclusión estable.',
+                  p: 'Continuar dieta rica en fibra larga. Próximo control en 3 meses.'
+                }
+              ],
+              vaccines: [
+                { id: 'v-11', name: 'Desparasitación preventiva', date: getTodayISO(-90), nextDue: getTodayISO(90), lot: 'DP21' }
+              ]
+            },
+            {
+              id: 'p-kiwi',
+              name: 'Kiwi',
+              species: 'Ave',
+              breed: 'Agapornis roseicollis',
+              sex: 'Hembra',
+              birthDate: '2025-06-10',
+              weight: 0.052,
+              microchip: '',
+              allergies: '',
+              owner: 'Andrés Jiménez',
+              phone: '+506 8605-4432',
+              notes: 'Anilla cerrada #CR-418. Pesaje en gramos (52 g).',
+              weights: [
+                { date: getTodayISO(-100), kg: 0.049 },
+                { date: getTodayISO(-30), kg: 0.051 },
+                { date: getTodayISO(-5), kg: 0.052 }
+              ],
+              consultations: [
+                {
+                  id: 'c-601',
+                  date: getTodayISO(-5),
+                  reason: 'Chequeo de plumaje y peso',
+                  vitals: { temp: 41.2, hr: 380, rr: 48, crt: 1.5, weight: 0.052 },
+                  s: 'Activa, vocaliza con normalidad y consume pellets + vegetales.',
+                  o: 'Plumaje brillante, quilla muscular adecuada (BCS 3/5), narinas limpias.',
+                  a: 'Ave clínicamente sana.',
+                  p: 'Continuar transición a 70% pellets balanceados y baños solares indirectos.'
+                }
+              ],
+              vaccines: []
+            }
+          ],
+          appointments: [
+            { id: 'a-1', patientId: 'p-luna', date: getTodayISO(0), time: '09:00', type: 'Control post-otitis', status: 'Completada', notes: 'Revisar citología ótica de control' },
+            { id: 'a-2', patientId: 'p-milo', date: getTodayISO(0), time: '10:30', type: 'Vacunación', status: 'En consulta', notes: 'Aplicar refuerzo FeLV vencido' },
+            { id: 'a-3', patientId: 'p-canela', date: getTodayISO(0), time: '13:15', type: 'Vacunación', status: 'Programada', notes: 'Refuerzo anual Séxtuple + chequeo movilidad' },
+            { id: 'a-4', patientId: 'p-rocco', date: getTodayISO(0), time: '15:00', type: 'Consulta general', status: 'Programada', notes: 'Revisión dermatológica pliegues faciales' },
+            { id: 'a-5', patientId: 'p-nieve', date: getTodayISO(1), time: '09:30', type: 'Odontología', status: 'Programada', notes: 'Control de crecimiento molar' },
+            { id: 'a-6', patientId: 'p-kiwi', date: getTodayISO(1), time: '11:00', type: 'Consulta general', status: 'Programada', notes: 'Seguimiento nutricional' }
+          ],
+          ui: {
+            route: 'inicio',
+            selectedPatientId: 'p-luna',
+            patientSubtab: 'resumen',
+            calcSubtab: 'dosis',
+            refSubtab: 'triaje',
+            mobilePatientOpen: false
+          }
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.patients) && Array.isArray(parsed.appointments)) {
+              parsed.ui = Object.assign({
+                route: 'inicio',
+                selectedPatientId: parsed.patients[0]?.id || null,
+                patientSubtab: 'resumen',
+                calcSubtab: 'dosis',
+                refSubtab: 'triaje',
+                mobilePatientOpen: false
+              }, parsed.ui || {});
+              return parsed;
+            }
+          }
+        } catch (e) { /* fallback to seed */ }
+        return createSeedState();
+      }
+
+      let state = loadState();
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) { /* ignore quota errors */ }
+      }
+
+      // Transient UI state (filters, calc inputs, triage)
+      let filters = {
+        patientSearch: '',
+        patientSpecies: 'Todas',
+        apptStatus: 'Todas',
+        toxinSearch: ''
+      };
+
+      let calcState = {
+        patientId: 'p-luna',
+        species: 'Canino',
+        weight: 28.4,
+        drugId: 'amox-clav',
+        formIdx: 0,
+        doseMgKg: 12.5,
+        // Fluid therapy
+        fluidSpecies: 'Canino',
+        fluidMethod: 'allometric',
+        fluidWeight: 10,
+        dehydration: 7,
+        losses: 0,
+        replaceHours: 24,
+        dropFactor: 20,
+        // Energy RER/DER
+        energySpecies: 'Canino',
+        energyWeight: 15,
+        energyFactor: 1.6,
+        energyFactorIdx: 2,
+        energyKcalDry: 3600,
+        // BSA & Age
+        miscSpecies: 'Canino',
+        miscWeight: 20,
+        miscAgeYears: 5,
+        miscSize: 'mediano'
+      };
+
+      let triageState = {
+        species: 'Canino',
+        checks: {}
+      };
+
+      // ============================================================
+      // HELPERS
+      // ============================================================
+      function esc(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function uid(prefix = 'id') {
+        return `${prefix}-${Math.random().toString(36).slice(2, 8)}-${Date.now().toString(36).slice(-4)}`;
+      }
+
+      function formatWeight(kg) {
+        const n = Number(kg);
+        if (!isFinite(n)) return '—';
+        if (n < 0.5) return `${Math.round(n * 1000)} g`;
+        return `${n.toFixed(n >= 10 ? 1 : 2).replace(/\.0$/, '')} kg`;
+      }
+
+      function formatDate(iso) {
+        if (!iso) return '—';
+        const parts = iso.split('-');
+        if (parts.length !== 3) return iso;
+        const months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+        return `${parseInt(parts[2], 10)} ${months[parseInt(parts[1], 10) - 1] || ''} ${parts[0]}`;
+      }
+
+      function daysUntil(iso) {
+        if (!iso) return null;
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const target = new Date(iso + 'T00:00:00');
+        return Math.round((target - today) / 86400000);
+      }
+
+      function calcAge(birthDate) {
+        if (!birthDate) return 'Edad no registrada';
+        const dob = new Date(birthDate + 'T00:00:00');
+        const now = new Date();
+        let years = now.getFullYear() - dob.getFullYear();
+        let months = now.getMonth() - dob.getMonth();
+        if (months < 0) { years--; months += 12; }
+        if (years <= 0) return `${Math.max(1, months)} ${months === 1 ? 'mes' : 'meses'}`;
+        if (months === 0) return `${years} ${years === 1 ? 'año' : 'años'}`;
+        return `${years} ${years === 1 ? 'año' : 'años'}, ${months} m`;
+      }
+
+      function getPatient(id) {
+        return state.patients.find(p => p.id === id) || null;
+      }
+
+      function vaccineStatus(v) {
+        const d = daysUntil(v.nextDue);
+        if (d === null) return { label: 'Sin fecha', cls: 'badge-neutral', days: null };
+        if (d < 0) return { label: `Vencida (${Math.abs(d)} d)`, cls: 'badge-error', days: d };
+        if (d <= 21) return { label: d === 0 ? 'Hoy' : `En ${d} d`, cls: 'badge-warning', days: d };
+        return { label: 'Al día', cls: 'badge-success', days: d };
+      }
+
+      function checkAllergyConflict(patient, drug) {
+        if (!patient || !patient.allergies || !drug) return false;
+        const al = patient.allergies.toLowerCase();
+        return drug.allergyTags.some(tag => al.includes(tag)) || al.includes(drug.name.toLowerCase());
+      }
+
+      function toast(message, type = 'info') {
+        const root = document.getElementById('toast-root');
+        const el = document.createElement('div');
+        const borderColor = type === 'error' ? 'var(--error)' : type === 'success' ? 'var(--success)' : 'var(--primary)';
+        el.className = 'surface-card px-3.5 py-2.5 text-xs font-medium shadow-lg pointer-events-auto flex items-center gap-2';
+        el.style.borderLeftWidth = '3px';
+        el.style.borderLeftColor = borderColor;
+        el.style.animation = 'fadeUp 160ms ease-out';
+        el.textContent = message;
+        root.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 180ms ease';
+          setTimeout(() => el.remove(), 200);
+        }, 2800);
+      }
+
+      function vitalFlag(species, key, value) {
+        const meta = SPECIES_META[species];
+        if (!meta || value === '' || value === null || value === undefined || !isFinite(Number(value))) return 'normal';
+        const v = Number(value);
+        const [min, max] = meta.vitals[key] || [];
+        if (min === undefined) return 'normal';
+        if (v < min) return 'low';
+        if (v > max) return 'high';
+        return 'normal';
+      }
+
+      // ============================================================
+      // NAVIGATION & SHELL UPDATES
+      // ============================================================
+      const ROUTE_INFO = {
+        inicio: { title: 'Panel Clínico', subtitle: 'Resumen operativo de consulta, pacientes y alertas del día.' },
+        pacientes: { title: 'Expedientes Clínicos', subtitle: 'Historial SOAP, evolución ponderal, signos vitales y vacunación.' },
+        calculadoras: { title: 'Calculadoras Clínicas', subtitle: 'Dosificación por especie, fluidoterapia, requerimientos energéticos y más.' },
+        agenda: { title: 'Agenda de Citas', subtitle: 'Planificación diaria, control de estados y recordatorios.' },
+        referencia: { title: 'Triaje & Guía Clínica', subtitle: 'Evaluación rápida de urgencias, constantes fisiológicas y toxicología.' }
+      };
+
+      function navigate(route, opts = {}) {
+        state.ui.route = route;
+        if (opts.patientId) {
+          state.ui.selectedPatientId = opts.patientId;
+          state.ui.mobilePatientOpen = true;
+        }
+        if (opts.patientSubtab) state.ui.patientSubtab = opts.patientSubtab;
+        if (opts.calcSubtab) state.ui.calcSubtab = opts.calcSubtab;
+        if (opts.refSubtab) state.ui.refSubtab = opts.refSubtab;
+        saveState();
+        render();
+      }
+
+      function updateChrome() {
+        const info = ROUTE_INFO[state.ui.route] || ROUTE_INFO.inicio;
+        document.getElementById('page-title').textContent = info.title;
+        document.getElementById('page-subtitle').textContent = info.subtitle;
+
+        document.querySelectorAll('[data-nav]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.nav === state.ui.route);
+        });
+
+        document.getElementById('sidebar-patient-count').textContent = state.patients.length;
+        const activeAppts = state.appointments.filter(a => a.status !== 'Completada' && a.status !== 'Cancelada').length;
+        document.getElementById('sidebar-appt-count').textContent = activeAppts;
+      }
+
+      // ============================================================
+      // VIEW 1: INICIO (Clinical Overview)
+      // ============================================================
+      function renderInicio() {
+        const today = getTodayISO(0);
+        const todayAppts = state.appointments.filter(a => a.date === today).sort((a, b) => a.time.localeCompare(b.time));
+        const upcomingVaccines = [];
+        state.patients.forEach(p => {
+          (p.vaccines || []).forEach(v => {
+            const st = vaccineStatus(v);
+            if (st.days !== null && st.days <= 21) {
+              upcomingVaccines.push({ patient: p, vaccine: v, status: st });
+            }
+          });
+        });
+        upcomingVaccines.sort((a, b) => a.status.days - b.status.days);
+
+        const totalConsults = state.patients.reduce((acc, p) => acc + (p.consultations?.length || 0), 0);
+        const pendingToday = todayAppts.filter(a => a.status !== 'Completada' && a.status !== 'Cancelada').length;
+
+        // Species breakdown for mini SVG horizontal bar chart
+        const speciesCounts = {};
+        state.patients.forEach(p => {
+          speciesCounts[p.species] = (speciesCounts[p.species] || 0) + 1;
+        });
+        const maxSpecies = Math.max(1, ...Object.values(speciesCounts));
+        const chartColors = { Canino: 'var(--chart-1)', Felino: 'var(--chart-2)', Conejo: 'var(--chart-3)', Ave: 'var(--chart-4)' };
+
+        return `
+          <div class="view-enter space-y-6">
+            <!-- KPI Row -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+              <div class="surface-card p-4">
+                <div class="text-xs text-[var(--muted-foreground)] font-medium">Pacientes activos</div>
+                <div class="mt-2 flex items-baseline gap-2">
+                  <span class="text-2xl font-semibold tabular-nums">${state.patients.length}</span>
+                  <span class="text-xs text-[var(--muted-foreground)]">registrados</span>
+                </div>
+              </div>
+              <div class="surface-card p-4">
+                <div class="text-xs text-[var(--muted-foreground)] font-medium">Citas de hoy</div>
+                <div class="mt-2 flex items-baseline gap-2">
+                  <span class="text-2xl font-semibold tabular-nums">${todayAppts.length}</span>
+                  <span class="text-xs text-[var(--primary)]">${pendingToday} por atender</span>
+                </div>
+              </div>
+              <div class="surface-card p-4">
+                <div class="text-xs text-[var(--muted-foreground)] font-medium">Vacunas por vencer</div>
+                <div class="mt-2 flex items-baseline gap-2">
+                  <span class="text-2xl font-semibold tabular-nums" style="color: ${upcomingVaccines.length > 0 ? 'var(--warning)' : 'var(--success)'};">${upcomingVaccines.length}</span>
+                  <span class="text-xs text-[var(--muted-foreground)]">≤ 21 días</span>
+                </div>
+              </div>
+              <div class="surface-card p-4">
+                <div class="text-xs text-[var(--muted-foreground)] font-medium">Consultas SOAP</div>
+                <div class="mt-2 flex items-baseline gap-2">
+                  <span class="text-2xl font-semibold tabular-nums">${totalConsults}</span>
+                  <span class="text-xs text-[var(--muted-foreground)]">en historial</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Quick Clinical Actions -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <button data-action="go-calc-dosis" class="surface-card surface-hover p-4 text-left flex items-center gap-3.5 cursor-pointer transition">
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style="background: color-mix(in srgb, var(--primary) 14%, transparent); color: var(--primary);">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>
+                </div>
+                <div class="min-w-0">
+                  <div class="font-medium text-sm">Calculadora de dosis</div>
+                  <div class="text-xs text-[var(--muted-foreground)]">14 fármacos · alertas por especie</div>
+                </div>
+              </button>
+              <button data-action="go-triage" class="surface-card surface-hover p-4 text-left flex items-center gap-3.5 cursor-pointer transition">
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style="background: color-mix(in srgb, var(--error) 13%, transparent); color: var(--error);">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                </div>
+                <div class="min-w-0">
+                  <div class="font-medium text-sm">Triaje de urgencias</div>
+                  <div class="text-xs text-[var(--muted-foreground)]">Estabilización ABC y código</div>
+                </div>
+              </button>
+              <button data-action="go-tox" class="surface-card surface-hover p-4 text-left flex items-center gap-3.5 cursor-pointer transition">
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style="background: color-mix(in srgb, var(--warning) 15%, transparent); color: var(--warning);">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+                </div>
+                <div class="min-w-0">
+                  <div class="font-medium text-sm">Guía de toxicología</div>
+                  <div class="text-xs text-[var(--muted-foreground)]">Lirios, chocolate, xilitol y más</div>
+                </div>
+              </button>
+            </div>
+
+            <!-- Main Two-Column Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+              <!-- Today's Schedule -->
+              <div class="surface-card p-5 lg:col-span-2 flex flex-col">
+                <div class="flex items-center justify-between gap-2 pb-3 border-b border-[var(--card-border)]">
+                  <div>
+                    <h2 class="font-semibold text-[15px]">Consulta de hoy</h2>
+                    <p class="text-xs text-[var(--muted-foreground)]">${formatDate(today)}</p>
+                  </div>
+                  <button data-action="go-agenda" class="btn btn-ghost text-xs">Ver agenda completa →</button>
+                </div>
+                <div class="divide-y divide-[var(--card-border)] mt-1">
+                  ${todayAppts.length === 0 ? `
+                    <div class="py-10 text-center text-sm text-[var(--muted-foreground)]">
+                      No hay citas programadas para hoy.
+                    </div>
+                  ` : todayAppts.map(a => {
+                    const p = getPatient(a.patientId);
+                    const sCls = a.status === 'Completada' ? 'badge-success' : a.status === 'En consulta' ? 'badge-primary' : a.status === 'Cancelada' ? 'badge-neutral' : 'badge-warning';
+                    return `
+                      <div class="py-3 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                          <span class="font-mono text-xs font-semibold tabular-nums px-2 py-1 rounded-md surface-sub shrink-0">${esc(a.time)}</span>
+                          <div class="min-w-0">
+                            <div class="flex items-center gap-2 flex-wrap">
+                              <button data-open-patient="${esc(a.patientId)}" class="font-medium text-sm hover:underline cursor-pointer">${esc(p ? p.name : 'Paciente eliminado')}</button>
+                              <span class="text-xs text-[var(--muted-foreground)]">${esc(p ? p.species + ' · ' + p.owner : '')}</span>
+                            </div>
+                            <div class="text-xs text-[var(--muted-foreground)] truncate">${esc(a.type)}${a.notes ? ' — ' + esc(a.notes) : ''}</div>
+                          </div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                          <span class="badge ${sCls}">${esc(a.status)}</span>
+                          ${a.status === 'Programada' ? `<button data-cycle-appt="${esc(a.id)}" class="btn btn-secondary py-1 px-2.5 text-xs">Iniciar</button>` : ''}
+                          ${a.status === 'En consulta' ? `<button data-cycle-appt="${esc(a.id)}" class="btn btn-primary py-1 px-2.5 text-xs">Finalizar</button>` : ''}
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
+              <!-- Right Column: Alerts + Species distribution -->
+              <div class="space-y-5">
+                <div class="surface-card p-5">
+                  <div class="flex items-center justify-between pb-3 border-b border-[var(--card-border)]">
+                    <h2 class="font-semibold text-[15px]">Alertas de vacunación</h2>
+                    <span class="badge ${upcomingVaccines.length ? 'badge-warning' : 'badge-success'}">${upcomingVaccines.length}</span>
+                  </div>
+                  <div class="mt-3 space-y-2.5">
+                    ${upcomingVaccines.length === 0 ? `
+                      <p class="text-xs text-[var(--muted-foreground)] py-3">Todos los esquemas de vacunación están al día.</p>
+                    ` : upcomingVaccines.slice(0, 5).map(item => `
+                      <button data-open-patient="${esc(item.patient.id)}" data-open-subtab="vacunas" class="w-full text-left surface-sub surface-hover p-3 flex items-center justify-between gap-2 cursor-pointer transition">
+                        <div class="min-w-0">
+                          <div class="text-sm font-medium truncate">${esc(item.patient.name)} <span class="text-xs text-[var(--muted-foreground)] font-normal">· ${esc(item.patient.species)}</span></div>
+                          <div class="text-xs text-[var(--muted-foreground)] truncate">${esc(item.vaccine.name)}</div>
+                        </div>
+                        <span class="badge ${item.status.cls} shrink-0">${esc(item.status.label)}</span>
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <div class="surface-card p-5">
+                  <h2 class="font-semibold text-[15px] pb-3 border-b border-[var(--card-border)]">Casuística por especie</h2>
+                  <div class="mt-4 space-y-3">
+                    ${Object.keys(SPECIES_META).map(sp => {
+                      const count = speciesCounts[sp] || 0;
+                      const pct = Math.round((count / maxSpecies) * 100);
+                      return `
+                        <div class="space-y-1">
+                          <div class="flex justify-between text-xs">
+                            <span class="font-medium">${SPECIES_META[sp].emoji} ${esc(sp)}</span>
+                            <span class="tabular-nums text-[var(--muted-foreground)]">${count} ${count === 1 ? 'paciente' : 'pacientes'}</span>
+                          </div>
+                          <div class="h-2 rounded-full overflow-hidden" style="background: color-mix(in srgb, var(--foreground) 7%, transparent);">
+                            <div class="h-full rounded-full transition-all duration-300" style="width: ${pct}%; background: ${chartColors[sp]};"></div>
+                          </div>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // ============================================================
+      // VIEW 2: PACIENTES (Master-Detail Clinical Records)
+      // ============================================================
+      function renderWeightChartSVG(weights) {
+        if (!weights || weights.length === 0) {
+          return `<div class="py-8 text-center text-xs text-[var(--muted-foreground)]">Sin registros de peso aún.</div>`;
+        }
+        const sorted = [...weights].sort((a, b) => a.date.localeCompare(b.date));
+        const W = 560, H = 190, padL = 52, padR = 24, padT = 22, padB = 34;
+        const innerW = W - padL - padR;
+        const innerH = H - padT - padB;
+        const vals = sorted.map(w => Number(w.kg));
+        const minV = Math.min(...vals);
+        const maxV = Math.max(...vals);
+        const span = Math.max(0.005, (maxV - minV) || (maxV * 0.15) || 1);
+        const yMin = Math.max(0, minV - span * 0.25);
+        const yMax = maxV + span * 0.25;
+        const isGrams = maxV < 0.5;
+
+        const pts = sorted.map((w, i) => {
+          const x = sorted.length === 1 ? padL + innerW / 2 : padL + (i / (sorted.length - 1)) * innerW;
+          const y = padT + innerH - ((Number(w.kg) - yMin) / (yMax - yMin)) * innerH;
+          return { x, y, kg: Number(w.kg), date: w.date };
+        });
+
+        const linePath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+        const areaPath = `${linePath} L ${pts[pts.length - 1].x.toFixed(1)} ${(padT + innerH).toFixed(1)} L ${pts[0].x.toFixed(1)} ${(padT + innerH).toFixed(1)} Z`;
+
+        const ticks = [yMin, (yMin + yMax) / 2, yMax];
+        const fmtVal = (v) => isGrams ? `${Math.round(v * 1000)}g` : `${v.toFixed(1)}kg`;
+
+        return `
+          <div class="w-full overflow-x-auto">
+            <svg viewBox="0 0 ${W} ${H}" class="w-full min-w-[340px] h-auto" role="img" aria-label="Evolución de peso">
+              <defs>
+                <linearGradient id="wtGrad" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0%" stop-color="var(--primary)" stop-opacity="0.22"/>
+                  <stop offset="100%" stop-color="var(--primary)" stop-opacity="0.01"/>
+                </linearGradient>
+              </defs>
+              ${ticks.map(t => {
+                const y = padT + innerH - ((t - yMin) / (yMax - yMin)) * innerH;
+                return `
+                  <line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="var(--card-border)" stroke-dasharray="3 3" />
+                  <text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="var(--muted-foreground)" font-size="12">${fmtVal(t)}</text>
+                `;
+              }).join('')}
+              ${pts.length > 1 ? `<path d="${areaPath}" fill="url(#wtGrad)" />` : ''}
+              ${pts.length > 1 ? `<path d="${linePath}" fill="none" stroke="var(--primary)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />` : ''}
+              ${pts.map(p => `
+                <g>
+                  <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.5" fill="var(--card)" stroke="var(--primary)" stroke-width="2.5">
+                    <title>${formatDate(p.date)}: ${formatWeight(p.kg)}</title>
+                  </circle>
+                  <text x="${p.x.toFixed(1)}" y="${(H - 10).toFixed(1)}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">${formatDate(p.date).replace(/\s\d{4}$/, '')}</text>
+                </g>
+              `).join('')}
+            </svg>
+          </div>
+        `;
+      }
+
+      function renderPacientes() {
+        const q = filters.patientSearch.trim().toLowerCase();
+        const filtered = state.patients.filter(p => {
+          const matchSp = filters.patientSpecies === 'Todas' || p.species === filters.patientSpecies;
+          const matchQ = !q || p.name.toLowerCase().includes(q) || p.owner.toLowerCase().includes(q) || (p.breed || '').toLowerCase().includes(q) || (p.microchip || '').toLowerCase().includes(q);
+          return matchSp && matchQ;
+        });
+
+        let selected = getPatient(state.ui.selectedPatientId);
+        if (!selected && filtered.length > 0) {
+          selected = filtered[0];
+          state.ui.selectedPatientId = selected.id;
+        }
+
+        const mobileOpen = state.ui.mobilePatientOpen && !!selected;
+
+        return `
+          <div class="view-enter grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <!-- Master List -->
+            <div class="lg:col-span-4 space-y-3 ${mobileOpen ? 'hidden lg:block' : 'block'}">
+              <div class="surface-card p-3 space-y-2.5">
+                <div class="relative">
+                  <svg class="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted-foreground)]" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                  <input id="patient-search-input" type="search" value="${esc(filters.patientSearch)}" placeholder="Buscar paciente, tutor o raza..." class="field pl-9" />
+                </div>
+                <div class="flex gap-1.5 overflow-x-auto pb-0.5">
+                  ${['Todas', 'Canino', 'Felino', 'Conejo', 'Ave'].map(sp => `
+                    <button data-filter-species="${sp}" class="badge cursor-pointer ${filters.patientSpecies === sp ? 'badge-primary' : 'badge-neutral'}">${sp}</button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="surface-card divide-y divide-[var(--card-border)] overflow-hidden">
+                ${filtered.length === 0 ? `
+                  <div class="p-8 text-center text-xs text-[var(--muted-foreground)]">No se encontraron pacientes con ese filtro.</div>
+                ` : filtered.map(p => {
+                  const meta = SPECIES_META[p.species] || SPECIES_META.Canino;
+                  const isSel = selected && selected.id === p.id;
+                  const hasAlert = (p.vaccines || []).some(v => {
+                    const d = daysUntil(v.nextDue);
+                    return d !== null && d < 0;
+                  });
+                  return `
+                    <button data-select-patient="${esc(p.id)}" class="w-full text-left p-3.5 flex items-center gap-3 transition cursor-pointer"
+                            style="${isSel ? 'background: color-mix(in srgb, var(--primary) 10%, transparent); border-left: 3px solid var(--primary);' : 'border-left: 3px solid transparent;'}">
+                      <div class="w-10 h-10 rounded-full flex items-center justify-center text-lg shrink-0 surface-sub">${meta.emoji}</div>
+                      <div class="min-w-0 flex-1">
+                        <div class="flex items-center justify-between gap-2">
+                          <span class="font-semibold text-sm truncate">${esc(p.name)}</span>
+                          <span class="text-xs font-mono tabular-nums text-[var(--muted-foreground)] shrink-0">${formatWeight(p.weight)}</span>
+                        </div>
+                        <div class="text-xs text-[var(--muted-foreground)] truncate">${esc(p.breed || p.species)} · ${esc(p.owner)}</div>
+                        <div class="flex items-center gap-1.5 mt-1 flex-wrap">
+                          <span class="badge ${meta.badge}" style="padding: 0.1rem 0.45rem;">${esc(p.species)}</span>
+                          ${p.allergies ? `<span class="badge badge-error" style="padding: 0.1rem 0.45rem;">Alergia</span>` : ''}
+                          ${hasAlert ? `<span class="badge badge-warning" style="padding: 0.1rem 0.45rem;">Vacuna vencida</span>` : ''}
+                        </div>
+                      </div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Detail Pane -->
+            <div class="lg:col-span-8 min-w-0 ${mobileOpen ? 'block' : 'hidden lg:block'}">
+              ${!selected ? `
+                <div class="surface-card p-10 text-center space-y-3">
+                  <div class="text-3xl">🐾</div>
+                  <div class="font-semibold">Selecciona un paciente</div>
+                  <p class="text-xs text-[var(--muted-foreground)]">Elige un expediente de la lista o registra un nuevo paciente.</p>
+                </div>
+              ` : renderPatientDetail(selected)}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderPatientDetail(p) {
+        const meta = SPECIES_META[p.species] || SPECIES_META.Canino;
+        const tab = state.ui.patientSubtab || 'resumen';
+        const lastConsult = p.consultations?.[0];
+        const sortedWeights = [...(p.weights || [])].sort((a, b) => a.date.localeCompare(b.date));
+        const wtDelta = sortedWeights.length >= 2 ? sortedWeights[sortedWeights.length - 1].kg - sortedWeights[sortedWeights.length - 2].kg : null;
+
+        let tabHtml = '';
+        if (tab === 'resumen') {
+          tabHtml = `
+            <div class="space-y-5">
+              ${p.allergies ? `
+                <div class="callout-error px-4 py-3 flex items-start gap-3">
+                  <svg class="shrink-0 mt-0.5" style="color: var(--error);" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+                  <div class="text-xs">
+                    <div class="font-semibold" style="color: var(--error);">Alergia / Sensibilidad registrada</div>
+                    <div class="mt-0.5 text-[var(--foreground)]">${esc(p.allergies)} — Se verificará automáticamente en la calculadora de dosis.</div>
+                  </div>
+                </div>
+              ` : ''}
+
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div class="surface-sub p-3">
+                  <div class="text-xs text-[var(--muted-foreground)]">Peso actual</div>
+                  <div class="text-base font-semibold tabular-nums mt-0.5">${formatWeight(p.weight)}</div>
+                  ${wtDelta !== null ? `<div class="text-xs mt-0.5" style="color: ${Math.abs(wtDelta) < 0.01 ? 'var(--muted-foreground)' : wtDelta > 0 ? 'var(--success)' : 'var(--warning)'};">${wtDelta > 0 ? '+' : ''}${p.weight < 0.5 ? Math.round(wtDelta * 1000) + ' g' : wtDelta.toFixed(2) + ' kg'} prev.</div>` : ''}
+                </div>
+                <div class="surface-sub p-3">
+                  <div class="text-xs text-[var(--muted-foreground)]">Edad</div>
+                  <div class="text-base font-semibold mt-0.5">${esc(calcAge(p.birthDate))}</div>
+                  <div class="text-xs text-[var(--muted-foreground)] mt-0.5">${esc(p.sex)}</div>
+                </div>
+                <div class="surface-sub p-3">
+                  <div class="text-xs text-[var(--muted-foreground)]">Tutor / Contacto</div>
+                  <div class="text-sm font-semibold mt-0.5 truncate">${esc(p.owner)}</div>
+                  <div class="text-xs text-[var(--muted-foreground)] mt-0.5 truncate">${esc(p.phone || 'Sin teléfono')}</div>
+                </div>
+                <div class="surface-sub p-3">
+                  <div class="text-xs text-[var(--muted-foreground)]">Microchip</div>
+                  <div class="text-xs font-mono font-medium mt-1 break-all">${esc(p.microchip || 'No registrado')}</div>
+                </div>
+              </div>
+
+              <!-- Weight Chart -->
+              <div class="surface-sub p-4 space-y-2">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <div>
+                    <h3 class="font-semibold text-sm">Evolución de peso</h3>
+                    <p class="text-xs text-[var(--muted-foreground)]">Histórico registrado en consulta</p>
+                  </div>
+                  <button data-action="modal-weight" data-patient-id="${esc(p.id)}" class="btn btn-secondary py-1 px-2.5 text-xs">+ Registrar peso</button>
+                </div>
+                ${renderWeightChartSVG(p.weights)}
+              </div>
+
+              ${lastConsult ? `
+                <div class="surface-sub p-4 space-y-2.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <h3 class="font-semibold text-sm">Última consulta</h3>
+                    <span class="text-xs text-[var(--muted-foreground)]">${formatDate(lastConsult.date)}</span>
+                  </div>
+                  <div class="text-sm font-medium">${esc(lastConsult.reason)}</div>
+                  <div class="text-xs text-[var(--muted-foreground)]"><strong class="text-[var(--foreground)]">Evaluación:</strong> ${esc(lastConsult.a)}</div>
+                  <div class="text-xs text-[var(--muted-foreground)]"><strong class="text-[var(--foreground)]">Plan:</strong> ${esc(lastConsult.p)}</div>
+                </div>
+              ` : ''}
+
+              ${p.notes ? `
+                <div class="surface-sub p-4">
+                  <div class="text-xs font-semibold text-[var(--muted-foreground)] uppercase tracking-wide mb-1">Notas clínicas generales</div>
+                  <p class="text-sm">${esc(p.notes)}</p>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        } else if (tab === 'soap') {
+          const consults = p.consultations || [];
+          tabHtml = `
+            <div class="space-y-4">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <p class="text-xs text-[var(--muted-foreground)]">Registro cronológico en formato SOAP con alertas automáticas de constantes fisiológicas.</p>
+                <button data-action="modal-soap" data-patient-id="${esc(p.id)}" class="btn btn-primary py-1.5 px-3 text-xs">+ Nueva consulta SOAP</button>
+              </div>
+              ${consults.length === 0 ? `
+                <div class="surface-sub p-8 text-center text-xs text-[var(--muted-foreground)]">Aún no hay consultas registradas para este paciente.</div>
+              ` : consults.map(c => {
+                const v = c.vitals || {};
+                const renderVital = (label, key, val, unit) => {
+                  if (val === undefined || val === null || val === '') return '';
+                  const flag = vitalFlag(p.species, key, val);
+                  const cls = flag === 'high' ? 'badge-error' : flag === 'low' ? 'badge-warning' : 'badge-neutral';
+                  const tag = flag === 'high' ? ' ↑' : flag === 'low' ? ' ↓' : '';
+                  return `<span class="badge ${cls}">${label}: ${esc(val)} ${unit}${tag}</span>`;
+                };
+                return `
+                  <article class="surface-sub p-4 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+                      <div>
+                        <div class="font-semibold text-sm">${esc(c.reason)}</div>
+                        <div class="text-xs text-[var(--muted-foreground)]">${formatDate(c.date)}</div>
+                      </div>
+                      <div class="flex flex-wrap gap-1.5">
+                        ${renderVital('T°', 'temp', v.temp, '°C')}
+                        ${renderVital('FC', 'hr', v.hr, 'lpm')}
+                        ${renderVital('FR', 'rr', v.rr, 'rpm')}
+                        ${v.weight ? `<span class="badge badge-neutral">Peso: ${formatWeight(v.weight)}</span>` : ''}
+                      </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs leading-relaxed">
+                      <div><span class="font-semibold text-[var(--primary)]">S · Subjetivo</span><p class="mt-0.5 text-[var(--foreground)]">${esc(c.s || '—')}</p></div>
+                      <div><span class="font-semibold text-[var(--primary)]">O · Objetivo</span><p class="mt-0.5 text-[var(--foreground)]">${esc(c.o || '—')}</p></div>
+                      <div><span class="font-semibold text-[var(--primary)]">A · Evaluación</span><p class="mt-0.5 text-[var(--foreground)]">${esc(c.a || '—')}</p></div>
+                      <div><span class="font-semibold text-[var(--primary)]">P · Plan</span><p class="mt-0.5 text-[var(--foreground)]">${esc(c.p || '—')}</p></div>
+                    </div>
+                  </article>
+                `;
+              }).join('')}
+            </div>
+          `;
+        } else if (tab === 'vacunas') {
+          const vacs = p.vaccines || [];
+          tabHtml = `
+            <div class="space-y-4">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <p class="text-xs text-[var(--muted-foreground)]">Control de inmunizaciones y desparasitaciones preventivas.</p>
+                <button data-action="modal-vaccine" data-patient-id="${esc(p.id)}" class="btn btn-primary py-1.5 px-3 text-xs">+ Registrar vacuna</button>
+              </div>
+              ${vacs.length === 0 ? `
+                <div class="surface-sub p-8 text-center text-xs text-[var(--muted-foreground)]">No hay vacunas o desparasitaciones registradas.</div>
+              ` : `
+                <div class="overflow-x-auto surface-sub">
+                  <table class="w-full text-left text-xs min-w-[480px]">
+                    <thead class="border-b border-[var(--card-border)] text-[var(--muted-foreground)]">
+                      <tr>
+                        <th class="py-2.5 px-3 font-medium">Biológico / Producto</th>
+                        <th class="py-2.5 px-3 font-medium">Aplicada</th>
+                        <th class="py-2.5 px-3 font-medium">Próxima dosis</th>
+                        <th class="py-2.5 px-3 font-medium">Lote</th>
+                        <th class="py-2.5 px-3 font-medium">Estado</th>
+                        <th class="py-2.5 px-3 font-medium text-right">Acción</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-[var(--card-border)]">
+                      ${vacs.map(v => {
+                        const st = vaccineStatus(v);
+                        return `
+                          <tr>
+                            <td class="py-2.5 px-3 font-medium">${esc(v.name)}</td>
+                            <td class="py-2.5 px-3 tabular-nums text-[var(--muted-foreground)]">${formatDate(v.date)}</td>
+                            <td class="py-2.5 px-3 tabular-nums">${formatDate(v.nextDue)}</td>
+                            <td class="py-2.5 px-3 font-mono text-[var(--muted-foreground)]">${esc(v.lot || '—')}</td>
+                            <td class="py-2.5 px-3"><span class="badge ${st.cls}">${esc(st.label)}</span></td>
+                            <td class="py-2.5 px-3 text-right">
+                              <button data-renew-vaccine="${esc(v.id)}" data-patient-id="${esc(p.id)}" class="text-[var(--link)] hover:underline cursor-pointer">Renovar hoy</button>
+                            </td>
+                          </tr>
+                        `;
+                      }).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              `}
+            </div>
+          `;
+        }
+
+        return `
+          <div class="surface-card overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-[var(--card-border)] space-y-4">
+              <button data-action="mobile-back-patients" class="lg:hidden btn btn-ghost py-1 px-2 text-xs -ml-2">
+                ← Volver a la lista
+              </button>
+              <div class="flex flex-wrap items-start justify-between gap-3">
+                <div class="flex items-center gap-3.5 min-w-0">
+                  <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl surface-sub shrink-0">${meta.emoji}</div>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <h2 class="text-lg font-semibold tracking-tight">${esc(p.name)}</h2>
+                      <span class="badge ${meta.badge}">${esc(p.species)}</span>
+                    </div>
+                    <p class="text-xs text-[var(--muted-foreground)] mt-0.5">${esc(p.breed || 'Sin raza especificada')} · ${esc(p.sex)} · ${esc(calcAge(p.birthDate))}</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2 flex-wrap no-print">
+                  <button data-calc-for-patient="${esc(p.id)}" class="btn btn-secondary py-1.5 px-3 text-xs">
+                    Calcular dosis
+                  </button>
+                  <button data-delete-patient="${esc(p.id)}" class="btn btn-danger py-1.5 px-2.5 text-xs" title="Eliminar paciente">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Patient Subtabs -->
+              <div class="inline-flex gap-1 p-1 rounded-xl surface-sub overflow-x-auto max-w-full">
+                <button data-patient-tab="resumen" class="subtab ${tab === 'resumen' ? 'active' : ''}">Resumen</button>
+                <button data-patient-tab="soap" class="subtab ${tab === 'soap' ? 'active' : ''}">Consultas SOAP (${(p.consultations || []).length})</button>
+                <button data-patient-tab="vacunas" class="subtab ${tab === 'vacunas' ? 'active' : ''}">Vacunas (${(p.vaccines || []).length})</button>
+              </div>
+            </div>
+
+            <div class="p-4 sm:p-5">
+              ${tabHtml}
+            </div>
+          </div>
+        `;
+      }
+
+      // ============================================================
+      // VIEW 3: CALCULADORAS CLÍNICAS
+      // ============================================================
+      function renderCalculadoras() {
+        const sub = state.ui.calcSubtab || 'dosis';
+        return `
+          <div class="view-enter space-y-5">
+            <div class="inline-flex gap-1 p-1 rounded-xl surface-sub overflow-x-auto max-w-full">
+              <button data-calc-tab="dosis" class="subtab ${sub === 'dosis' ? 'active' : ''}">Dosis de fármacos</button>
+              <button data-calc-tab="fluidos" class="subtab ${sub === 'fluidos' ? 'active' : ''}">Fluidoterapia</button>
+              <button data-calc-tab="energia" class="subtab ${sub === 'energia' ? 'active' : ''}">Energía (RER / DER)</button>
+              <button data-calc-tab="otros" class="subtab ${sub === 'otros' ? 'active' : ''}">Superficie & Edad</button>
+            </div>
+
+            ${sub === 'dosis' ? renderCalcDosis() : ''}
+            ${sub === 'fluidos' ? renderCalcFluidos() : ''}
+            ${sub === 'energia' ? renderCalcEnergia() : ''}
+            ${sub === 'otros' ? renderCalcOtros() : ''}
+
+            <p class="text-xs text-[var(--muted-foreground)] px-1">
+              Nota clínica: Las dosis y fórmulas mostradas tienen fines orientativos para profesionales y estudiantes de medicina veterinaria. Verifique siempre la presentación comercial, función hepatorrenal y criterio clínico antes de administrar.
+            </p>
+          </div>
+        `;
+      }
+
+      function renderCalcDosis() {
+        const drug = DRUGS.find(d => d.id === calcState.drugId) || DRUGS[0];
+        const patient = calcState.patientId ? getPatient(calcState.patientId) : null;
+        const specRule = drug.species[calcState.species];
+        const isAvailable = specRule && !specRule.blocked;
+        const allergyConflict = patient && checkAllergyConflict(patient, drug);
+
+        const safeIdx = Math.min(calcState.formIdx, drug.formulations.length - 1);
+        const form = drug.formulations[safeIdx] || drug.formulations[0];
+        const w = Math.max(0, Number(calcState.weight) || 0);
+        const dose = isAvailable ? Number(calcState.doseMgKg) || specRule.def : 0;
+        const totalMg = w * dose;
+        const amount = form.conc > 0 ? totalMg / form.conc : 0;
+        const outOfRange = isAvailable && (dose < specRule.min || dose > specRule.max);
+
+        const unitWord = form.unit === 'mL' ? 'mL' : (amount === 1 ? 'comprimido' : 'comprimidos');
+        const fmtAmt = form.unit === 'mL'
+          ? (amount < 0.2 ? amount.toFixed(3) : amount < 2 ? amount.toFixed(2) : amount.toFixed(1))
+          : amount.toFixed(2).replace(/\.00$/, '');
+
+        const prescriptionText = `${patient ? patient.name + ' (' + formatWeight(w) + ') — ' : ''}${drug.name}: ${totalMg.toFixed(totalMg < 10 ? 2 : 1)} mg (${dose} mg/kg · ${fmtAmt} ${unitWord} de ${form.label}) — ${specRule?.route || ''} ${specRule?.freq || ''}`;
+
+        return `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <div class="surface-card p-5 lg:col-span-7 space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <label class="block space-y-1">
+                  <span class="text-xs font-medium text-[var(--muted-foreground)]">Cargar desde expediente (opcional)</span>
+                  <select id="calc-patient-select" class="field">
+                    <option value="">— Ingreso manual —</option>
+                    ${state.patients.map(p => `<option value="${esc(p.id)}" ${calcState.patientId === p.id ? 'selected' : ''}>${esc(p.name)} (${esc(p.species)}, ${formatWeight(p.weight)})</option>`).join('')}
+                  </select>
+                </label>
+
+                <label class="block space-y-1">
+                  <span class="text-xs font-medium text-[var(--muted-foreground)]">Especie</span>
+                  <select id="calc-species-select" class="field">
+                    ${Object.keys(SPECIES_META).map(sp => `<option value="${sp}" ${calcState.species === sp ? 'selected' : ''}>${SPECIES_META[sp].label}</option>`).join('')}
+                  </select>
+                </label>
+
+                <label class="block space-y-1">
+                  <span class="text-xs font-medium text-[var(--muted-foreground)]">Peso corporal (kg)</span>
+                  <input id="calc-weight-input" type="number" step="0.01" min="0.01" max="150" value="${esc(calcState.weight)}" class="field font-mono tabular-nums" />
+                </label>
+
+                <label class="block space-y-1">
+                  <span class="text-xs font-medium text-[var(--muted-foreground)]">Medicamento</span>
+                  <select id="calc-drug-select" class="field">
+                    ${DRUGS.map(d => `<option value="${esc(d.id)}" ${calcState.drugId === d.id ? 'selected' : ''}>${esc(d.name)}</option>`).join('')}
+                  </select>
+                </label>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <label class="block space-y-1">
+                  <span class="text-xs font-medium text-[var(--muted-foreground)]">Presentación / Concentración</span>
+                  <select id="calc-form-select" class="field">
+                    ${drug.formulations.map((f, i) => `<option value="${i}" ${safeIdx === i ? 'selected' : ''}>${esc(f.label)}</option>`).join('')}
+                  </select>
+                </label>
+
+                ${isAvailable ? `
+                  <label class="block space-y-1">
+                    <span class="text-xs font-medium text-[var(--muted-foreground)]">Dosis objetivo (mg/kg) · Rango ${specRule.min}–${specRule.max}</span>
+                    <input id="calc-dose-input" type="number" step="0.005" min="0.001" value="${esc(calcState.doseMgKg)}" class="field font-mono tabular-nums" />
+                  </label>
+                ` : ''}
+              </div>
+
+              ${isAvailable && specRule.min !== specRule.max ? `
+                <div class="space-y-1">
+                  <input id="calc-dose-slider" type="range" min="${specRule.min}" max="${specRule.max}" step="${Math.max(0.005, (specRule.max - specRule.min) / 40)}" value="${Math.min(specRule.max, Math.max(specRule.min, dose))}" class="w-full accent-[var(--primary)]" />
+                  <div class="flex justify-between text-xs text-[var(--muted-foreground)] tabular-nums">
+                    <span>Mín: ${specRule.min} mg/kg</span>
+                    <span>Máx: ${specRule.max} mg/kg</span>
+                  </div>
+                </div>
+              ` : ''}
+
+              ${allergyConflict ? `
+                <div class="callout-error px-4 py-3 text-xs flex items-start gap-2.5">
+                  <svg class="shrink-0 mt-0.5" style="color: var(--error);" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+                  <div>
+                    <div class="font-semibold" style="color: var(--error);">ALERTA DE ALERGIA — ${esc(patient.name)}</div>
+                    <div class="mt-0.5">El expediente registra sensibilidad a <strong>${esc(patient.allergies)}</strong>. Considere un fármaco alternativo.</div>
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Result Card -->
+            <div class="surface-card p-5 lg:col-span-5 space-y-4">
+              <div class="flex items-center justify-between gap-2 pb-3 border-b border-[var(--card-border)]">
+                <div>
+                  <div class="text-xs text-[var(--muted-foreground)]">${esc(drug.group)}</div>
+                  <h2 class="font-semibold text-[15px]">${esc(drug.name)}</h2>
+                </div>
+                <span class="badge ${SPECIES_META[calcState.species]?.badge || 'badge-neutral'}">${esc(calcState.species)}</span>
+              </div>
+
+              ${w <= 0 ? `
+                <div class="callout-warning p-4 text-xs">
+                  <div class="font-semibold" style="color: var(--warning);">Ingresa un peso corporal válido</div>
+                  <p class="mt-1">El peso del paciente debe ser mayor a 0 kg para calcular una dosis segura.</p>
+                </div>
+              ` : !specRule ? `
+                <div class="callout-warning p-4 text-xs">
+                  <div class="font-semibold" style="color: var(--warning);">Dosis no definida para ${esc(calcState.species)}</div>
+                  <p class="mt-1">Este fármaco no cuenta con protocolo estándar cargado para esta especie. Consulte literatura específica de exóticos o formulario veterinario.</p>
+                </div>
+              ` : specRule.blocked ? `
+                <div class="callout-error p-4 text-xs">
+                  <div class="font-semibold" style="color: var(--error);">Fármaco contraindicado en ${esc(calcState.species)}</div>
+                  <p class="mt-1">${esc(specRule.note)}</p>
+                </div>
+              ` : `
+                <div class="space-y-3">
+                  <div class="p-4 rounded-xl text-center" style="background: color-mix(in srgb, var(--primary) 9%, transparent); border: 1px solid color-mix(in srgb, var(--primary) 24%, transparent);">
+                    <div class="text-xs text-[var(--muted-foreground)] uppercase tracking-wide font-medium">Cantidad por toma</div>
+                    <div class="text-3xl font-bold tabular-nums mt-1" style="color: var(--primary);">${fmtAmt} <span class="text-lg font-semibold">${unitWord}</span></div>
+                    <div class="text-xs text-[var(--muted-foreground)] mt-1 tabular-nums">Equivale a <strong>${totalMg.toFixed(totalMg < 10 ? 2 : 1)} mg</strong> por dosis</div>
+                  </div>
+
+                  ${outOfRange ? `
+                    <div class="callout-warning px-3 py-2 text-xs" style="color: var(--warning);">
+                      La dosis ingresada (${dose} mg/kg) está fuera del rango habitual (${specRule.min}–${specRule.max} mg/kg).
+                    </div>
+                  ` : ''}
+
+                  <div class="grid grid-cols-2 gap-2.5 text-xs">
+                    <div class="surface-sub p-2.5">
+                      <div class="text-[var(--muted-foreground)]">Vía recomendada</div>
+                      <div class="font-semibold mt-0.5">${esc(specRule.route)}</div>
+                    </div>
+                    <div class="surface-sub p-2.5">
+                      <div class="text-[var(--muted-foreground)]">Frecuencia</div>
+                      <div class="font-semibold mt-0.5">${esc(specRule.freq)}</div>
+                    </div>
+                  </div>
+
+                  <div class="surface-sub p-3 text-xs leading-relaxed">
+                    <span class="font-semibold">Consideraciones clínicas:</span> ${esc(specRule.note)}
+                  </div>
+
+                  <button id="btn-copy-rx" data-rx="${esc(prescriptionText)}" class="btn btn-primary w-full">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                    Copiar indicación de receta
+                  </button>
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderCalcFluidos() {
+        const w = Math.max(0.1, Number(calcState.fluidWeight) || 0);
+        const spMeta = SPECIES_META[calcState.fluidSpecies] || SPECIES_META.Canino;
+        const isAllometric = calcState.fluidMethod === 'allometric' && (calcState.fluidSpecies === 'Canino' || calcState.fluidSpecies === 'Felino');
+        const maintDay = isAllometric ? spMeta.fluidMaint(w) : (spMeta.fluidSimple * w);
+        const deficitTotal = w * (Number(calcState.dehydration) / 100) * 1000;
+        const lossesDay = Math.max(0, Number(calcState.losses) || 0);
+        const hrs = Number(calcState.replaceHours) || 24;
+        const factor = Number(calcState.dropFactor) || 20;
+
+        // Rates: maintenance + losses run over 24 h; deficit runs over replaceHours (12 h or 24 h)
+        const maintRate = maintDay / 24;
+        const deficitRate = deficitTotal / hrs;
+        const lossesRate = lossesDay / 24;
+        const totalRate = maintRate + deficitRate + lossesRate;
+        const afterRate = maintRate + lossesRate;
+        const total24h = maintDay + deficitTotal + lossesDay;
+        const dropsMin = (totalRate * factor) / 60;
+        const dropsAfter = (afterRate * factor) / 60;
+
+        const formulaLabel = isAllometric
+          ? (calcState.fluidSpecies === 'Felino' ? '80 × kg⁰·⁷⁵ mL/día (AAHA/AAFP)' : '132 × kg⁰·⁷⁵ mL/día (AAHA/AAFP)')
+          : `${spMeta.fluidSimple} mL/kg/día (lineal)`;
+
+        return `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <div class="surface-card p-5 lg:col-span-7 space-y-4">
+              <div>
+                <h2 class="font-semibold text-[15px]">Parámetros de fluidoterapia</h2>
+                <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Fórmula de mantenimiento activa: <span class="font-mono">${formulaLabel}</span></p>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <label class="block space-y-1">
+                  <span class="text-xs font-medium text-[var(--muted-foreground)]">Especie</span>
+                  <select id="fl-species" class="field">
+                    <option value="Canino" ${calcState.fluidSpecies === 'Canino' ? 'selected' : ''}>Canino</option>
+                    <option value="Felino" ${calcState.fluidSpecies === 'Felino' ? 'selected' : ''}>Felino</option>
+                    <option value="Conejo" ${calcState.fluidSpecies === 'Conejo' ? 'selected' : ''}>Conejo (100 mL/kg/día)</option>
+                  </select>
+                </label>
+                <label class="block space-y-1">
+                  <span class="text-xs font-medium text-[var(--muted-foreground)]">Fórmula de mantenimiento</span>
+                  <select id="fl-method" class="field" ${calcState.fluidSpecies === 'Conejo' ? 'disabled' : ''}>
+                    <option value="allometric" ${calcState.fluidMethod === 'allometric' ? 'selected' : ''}>Alométrica AAHA/AAFP (recomendada)</option>
+                    <option value="linear" ${calcState.fluidMethod === 'linear' ? 'selected' : ''}>Lineal clásica (60/50 mL/kg/día)</option>
+                  </select>
+                </label>
+                <label class="block space-y-1">
+                  <span class="text-xs font-medium text-[var(--muted-foreground)]">Peso corporal (kg)</span>
+                  <input id="fl-weight" type="number" step="0.1" min="0.1" value="${esc(calcState.fluidWeight)}" class="field font-mono tabular-nums" />
+                </label>
+                <label class="block space-y-1">
+                  <span class="text-xs font-medium text-[var(--muted-foreground)]">Deshidratación estimada (%)</span>
+                  <select id="fl-dehyd" class="field">
+                    <option value="0" ${calcState.dehydration == 0 ? 'selected' : ''}>0% — Normal (solo mantenimiento)</option>
+                    <option value="5" ${calcState.dehydration == 5 ? 'selected' : ''}>5% — Leve (mucosas algo secas)</option>
+                    <option value="7" ${calcState.dehydration == 7 ? 'selected' : ''}>7% — Moderada (pliegue cutáneo lento)</option>
+                    <option value="8" ${calcState.dehydration == 8 ? 'selected' : ''}>8% — Moderada-severa (enoftalmos leve)</option>
+                    <option value="10" ${calcState.dehydration == 10 ? 'selected' : ''}>10% — Severa (TRC prolongado, pulso débil)</option>
+                    <option value="12" ${calcState.dehydration == 12 ? 'selected' : ''}>12% — Choque hipovolémico (crítica)</option>
+                  </select>
+                </label>
+                <label class="block space-y-1">
+                  <span class="text-xs font-medium text-[var(--muted-foreground)]">Pérdidas continuas (mL/24 h)</span>
+                  <input id="fl-losses" type="number" step="10" min="0" value="${esc(calcState.losses)}" class="field font-mono tabular-nums" placeholder="Vómitos, diarrea" />
+                </label>
+                <label class="block space-y-1">
+                  <span class="text-xs font-medium text-[var(--muted-foreground)]">Tiempo de reposición del déficit</span>
+                  <select id="fl-hours" class="field">
+                    <option value="12" ${calcState.replaceHours == 12 ? 'selected' : ''}>12 horas (2 fases)</option>
+                    <option value="24" ${calcState.replaceHours == 24 ? 'selected' : ''}>24 horas (estándar)</option>
+                  </select>
+                </label>
+                <label class="block space-y-1 sm:col-span-2">
+                  <span class="text-xs font-medium text-[var(--muted-foreground)]">Equipo de venoclisis</span>
+                  <select id="fl-drop" class="field">
+                    <option value="20" ${calcState.dropFactor == 20 ? 'selected' : ''}>Macrogotero (20 gotas/mL)</option>
+                    <option value="60" ${calcState.dropFactor == 60 ? 'selected' : ''}>Microgotero (60 gotas/mL)</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+
+            <div class="surface-card p-5 lg:col-span-5 space-y-4">
+              <div class="p-4 rounded-xl text-center" style="background: color-mix(in srgb, var(--chart-2) 12%, transparent); border: 1px solid color-mix(in srgb, var(--chart-2) 28%, transparent);">
+                <div class="text-xs text-[var(--muted-foreground)] font-medium uppercase tracking-wide">${hrs === 12 ? 'Fase 1 (Horas 1–12)' : 'Velocidad de infusión (24 h)'}</div>
+                <div class="text-3xl font-bold tabular-nums mt-1" style="color: var(--primary);">${totalRate.toFixed(1)} <span class="text-lg font-semibold">mL/h</span></div>
+                <div class="text-xs text-[var(--muted-foreground)] mt-1 tabular-nums"><strong>${Math.round(dropsMin)} gotas/min</strong> (${factor} gtt/mL) · 1 gota cada ${dropsMin > 0 ? (60 / dropsMin).toFixed(1) : '—'} s</div>
+              </div>
+
+              ${hrs === 12 && deficitTotal > 0 ? `
+                <div class="callout-primary p-3 text-xs flex items-center justify-between gap-2">
+                  <div>
+                    <div class="font-semibold" style="color: var(--primary);">Fase 2 (Horas 13–24)</div>
+                    <div class="text-[var(--muted-foreground)]">Reducir tras reponer el déficit</div>
+                  </div>
+                  <div class="text-right font-mono tabular-nums">
+                    <div class="font-bold">${afterRate.toFixed(1)} mL/h</div>
+                    <div class="text-[var(--muted-foreground)]">${Math.round(dropsAfter)} gtt/min</div>
+                  </div>
+                </div>
+              ` : ''}
+
+              <div class="space-y-2 text-xs">
+                <div class="flex justify-between py-2 border-b border-[var(--card-border)]">
+                  <span class="text-[var(--muted-foreground)]">Mantenimiento (24 h)</span>
+                  <span class="font-mono font-medium tabular-nums">${Math.round(maintDay)} mL (${maintRate.toFixed(1)} mL/h)</span>
+                </div>
+                <div class="flex justify-between py-2 border-b border-[var(--card-border)]">
+                  <span class="text-[var(--muted-foreground)]">Déficit (${calcState.dehydration}% en ${hrs} h)</span>
+                  <span class="font-mono font-medium tabular-nums">${Math.round(deficitTotal)} mL (${deficitRate.toFixed(1)} mL/h)</span>
+                </div>
+                <div class="flex justify-between py-2 border-b border-[var(--card-border)]">
+                  <span class="text-[var(--muted-foreground)]">Pérdidas continuas</span>
+                  <span class="font-mono font-medium tabular-nums">${Math.round(lossesDay)} mL (${lossesRate.toFixed(1)} mL/h)</span>
+                </div>
+                <div class="flex justify-between py-2 font-semibold">
+                  <span>Total acumulado 24 h</span>
+                  <span class="font-mono tabular-nums">${Math.round(total24h)} mL</span>
+                </div>
+              </div>
+              <div class="surface-sub p-3 text-xs text-[var(--muted-foreground)]">
+                <strong>Bolos de reanimación (AAHA 2024):</strong> Perros 15–20 mL/kg · Gatos 5–10 mL/kg de cristaloide isotónico en 10–15 min, reevaluando perfusión tras cada bolo.
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderCalcEnergia() {
+        const w = Math.max(0.1, Number(calcState.energyWeight) || 0);
+        const rer = 70 * Math.pow(w, 0.75);
+        const der = rer * Number(calcState.energyFactor);
+
+        const multipliers = calcState.energySpecies === 'Felino' ? [
+          { val: 1.0, label: 'Pérdida de peso (1.0 × RER)' },
+          { val: 1.2, label: 'Adulto esterilizado / indoor (1.2 × RER)' },
+          { val: 1.4, label: 'Adulto entero activo (1.4 × RER)' },
+          { val: 1.6, label: 'Gestación / crecimiento tardío (1.6 × RER)' },
+          { val: 2.5, label: 'Gatito en crecimiento (2.5 × RER)' },
+          { val: 1.0, label: 'Hospitalizado / crítico (1.0 × RER)' }
+        ] : [
+          { val: 1.0, label: 'Pérdida de peso (1.0 × RER)' },
+          { val: 1.4, label: 'Tendencia a sobrepeso / senior (1.4 × RER)' },
+          { val: 1.6, label: 'Adulto esterilizado (1.6 × RER)' },
+          { val: 1.8, label: 'Adulto entero (1.8 × RER)' },
+          { val: 2.0, label: 'Cachorro > 4 meses / trabajo ligero (2.0 × RER)' },
+          { val: 3.0, label: 'Cachorro < 4 meses / lactancia intensa (3.0 × RER)' }
+        ];
+
+        return `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <div class="surface-card p-5 lg:col-span-7 space-y-4">
+              <h2 class="font-semibold text-[15px]">Requerimiento Energético (RER / DER)</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Fórmula alométrica estándar WSAVA: RER = 70 × (peso en kg)<sup>0.75</sup></p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <label class="block space-y-1">
+                  <span class="text-xs font-medium text-[var(--muted-foreground)]">Especie</span>
+                  <select id="en-species" class="field">
+                    <option value="Canino" ${calcState.energySpecies === 'Canino' ? 'selected' : ''}>Canino</option>
+                    <option value="Felino" ${calcState.energySpecies === 'Felino' ? 'selected' : ''}>Felino</option>
+                  </select>
+                </label>
+                <label class="block space-y-1">
+                  <span class="text-xs font-medium text-[var(--muted-foreground)]">Peso ideal / objetivo (kg)</span>
+                  <input id="en-weight" type="number" step="0.1" min="0.2" value="${esc(calcState.energyWeight)}" class="field font-mono tabular-nums" />
+                </label>
+              </div>
+              <label class="block space-y-1">
+                <span class="text-xs font-medium text-[var(--muted-foreground)]">Etapa o estado fisiológico (Factor DER)</span>
+                <select id="en-factor" class="field">
+                  ${multipliers.map((m, i) => `<option value="${m.val}" data-idx="${i}" ${Number(calcState.energyFactorIdx) === i ? 'selected' : ''}>${esc(m.label)}</option>`).join('')}
+                </select>
+              </label>
+            </div>
+
+            <div class="surface-card p-5 lg:col-span-5 space-y-4">
+              <div class="grid grid-cols-2 gap-3">
+                <div class="surface-sub p-4 text-center">
+                  <div class="text-xs text-[var(--muted-foreground)]">RER (Reposo)</div>
+                  <div class="text-2xl font-bold tabular-nums mt-1">${Math.round(rer)}</div>
+                  <div class="text-xs text-[var(--muted-foreground)]">kcal / día</div>
+                </div>
+                <div class="p-4 rounded-xl text-center" style="background: color-mix(in srgb, var(--primary) 10%, transparent); border: 1px solid color-mix(in srgb, var(--primary) 24%, transparent);">
+                  <div class="text-xs text-[var(--muted-foreground)]">DER (Diario)</div>
+                  <div class="text-2xl font-bold tabular-nums mt-1" style="color: var(--primary);">${Math.round(der)}</div>
+                  <div class="text-xs text-[var(--muted-foreground)]">kcal / día</div>
+                </div>
+              </div>
+
+              <div class="surface-sub p-3.5 text-xs space-y-1.5">
+                <div class="font-semibold">Ejemplo orientativo de ración diaria</div>
+                <div class="flex justify-between">
+                  <span class="text-[var(--muted-foreground)]">Alimento seco (~3,600 kcal/kg)</span>
+                  <span class="font-mono font-medium tabular-nums">${Math.round((der / 3.6))} g/día</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-[var(--muted-foreground)]">Alimento húmedo (~950 kcal/kg)</span>
+                  <span class="font-mono font-medium tabular-nums">${Math.round((der / 0.95))} g/día</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderCalcOtros() {
+        const w = Math.max(0.1, Number(calcState.miscWeight) || 0);
+        const k = calcState.miscSpecies === 'Felino' ? 0.100 : 0.101;
+        const bsa = k * Math.pow(w, 2 / 3);
+
+        const age = Math.max(0.2, Number(calcState.miscAgeYears) || 0);
+        let humanAge = 0;
+        if (calcState.miscSpecies === 'Felino') {
+          if (age <= 1) humanAge = Math.round(age * 15);
+          else if (age <= 2) humanAge = 15 + Math.round((age - 1) * 9);
+          else humanAge = 24 + Math.round((age - 2) * 4);
+        } else {
+          const slope = calcState.miscSize === 'pequeno' ? 4 : calcState.miscSize === 'grande' ? 6 : 5;
+          if (age <= 1) humanAge = Math.round(age * 15);
+          else if (age <= 2) humanAge = 15 + Math.round((age - 1) * 9);
+          else humanAge = 24 + Math.round((age - 2) * slope);
+        }
+
+        return `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div class="surface-card p-5 space-y-4">
+              <div>
+                <h2 class="font-semibold text-[15px]">Superficie Corporal (BSA)</h2>
+                <p class="text-xs text-[var(--muted-foreground)]">Usada en oncología y dosis de quimioterápicos (m²)</p>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <label class="block space-y-1">
+                  <span class="text-xs font-medium text-[var(--muted-foreground)]">Especie</span>
+                  <select id="misc-species" class="field">
+                    <option value="Canino" ${calcState.miscSpecies === 'Canino' ? 'selected' : ''}>Canino (K = 0.101)</option>
+                    <option value="Felino" ${calcState.miscSpecies === 'Felino' ? 'selected' : ''}>Felino (K = 0.100)</option>
+                  </select>
+                </label>
+                <label class="block space-y-1">
+                  <span class="text-xs font-medium text-[var(--muted-foreground)]">Peso (kg)</span>
+                  <input id="misc-weight" type="number" step="0.1" min="0.1" value="${esc(calcState.miscWeight)}" class="field font-mono tabular-nums" />
+                </label>
+              </div>
+              <div class="surface-sub p-4 text-center">
+                <div class="text-xs text-[var(--muted-foreground)]">Área de superficie corporal</div>
+                <div class="text-3xl font-bold tabular-nums mt-1" style="color: var(--primary);">${bsa.toFixed(3)} <span class="text-base font-medium">m²</span></div>
+              </div>
+            </div>
+
+            <div class="surface-card p-5 space-y-4">
+              <div>
+                <h2 class="font-semibold text-[15px]">Edad equivalente humana</h2>
+                <p class="text-xs text-[var(--muted-foreground)]">Estimación práctica por especie y talla</p>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <label class="block space-y-1">
+                  <span class="text-xs font-medium text-[var(--muted-foreground)]">Edad (años)</span>
+                  <input id="misc-age" type="number" step="0.5" min="0.5" max="25" value="${esc(calcState.miscAgeYears)}" class="field font-mono tabular-nums" />
+                </label>
+                ${calcState.miscSpecies === 'Canino' ? `
+                  <label class="block space-y-1">
+                    <span class="text-xs font-medium text-[var(--muted-foreground)]">Talla</span>
+                    <select id="misc-size" class="field">
+                      <option value="pequeno" ${calcState.miscSize === 'pequeno' ? 'selected' : ''}>Pequeña (<10 kg)</option>
+                      <option value="mediano" ${calcState.miscSize === 'mediano' ? 'selected' : ''}>Mediana (10–25 kg)</option>
+                      <option value="grande" ${calcState.miscSize === 'grande' ? 'selected' : ''}>Grande / Gigante (>25 kg)</option>
+                    </select>
+                  </label>
+                ` : `<div class="flex items-end pb-2 text-xs text-[var(--muted-foreground)]">Cálculo estándar felino</div>`}
+              </div>
+              <div class="surface-sub p-4 text-center">
+                <div class="text-xs text-[var(--muted-foreground)]">Equivalencia aproximada</div>
+                <div class="text-3xl font-bold tabular-nums mt-1" style="color: var(--primary);">~${humanAge} <span class="text-base font-medium">años</span></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // ============================================================
+      // VIEW 4: AGENDA DE CITAS
+      // ============================================================
+      function renderAgenda() {
+        const filtered = state.appointments
+          .filter(a => filters.apptStatus === 'Todas' || a.status === filters.apptStatus)
+          .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+
+        // Group by date
+        const groups = {};
+        filtered.forEach(a => {
+          groups[a.date] = groups[a.date] || [];
+          groups[a.date].push(a);
+        });
+
+        return `
+          <div class="view-enter space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex gap-1.5 overflow-x-auto pb-0.5">
+                ${['Todas', 'Programada', 'En consulta', 'Completada', 'Cancelada'].map(st => `
+                  <button data-filter-appt="${st}" class="badge cursor-pointer ${filters.apptStatus === st ? 'badge-primary' : 'badge-neutral'}">${st}</button>
+                `).join('')}
+              </div>
+              <button data-action="modal-appt" class="btn btn-primary py-1.5 px-3 text-xs">+ Agendar cita</button>
+            </div>
+
+            ${Object.keys(groups).length === 0 ? `
+              <div class="surface-card p-10 text-center text-sm text-[var(--muted-foreground)]">No hay citas para el filtro seleccionado.</div>
+            ` : Object.keys(groups).map(date => {
+              const isToday = date === getTodayISO(0);
+              const isTomorrow = date === getTodayISO(1);
+              const label = isToday ? `Hoy · ${formatDate(date)}` : isTomorrow ? `Mañana · ${formatDate(date)}` : formatDate(date);
+              return `
+                <div class="surface-card overflow-hidden">
+                  <div class="px-5 py-3 border-b border-[var(--card-border)] flex items-center justify-between" style="background: color-mix(in srgb, var(--foreground) 2.5%, transparent);">
+                    <h2 class="font-semibold text-sm">${label}</h2>
+                    <span class="text-xs text-[var(--muted-foreground)] tabular-nums">${groups[date].length} ${groups[date].length === 1 ? 'cita' : 'citas'}</span>
+                  </div>
+                  <div class="divide-y divide-[var(--card-border)]">
+                    ${groups[date].map(a => {
+                      const p = getPatient(a.patientId);
+                      const sCls = a.status === 'Completada' ? 'badge-success' : a.status === 'En consulta' ? 'badge-primary' : a.status === 'Cancelada' ? 'badge-neutral' : 'badge-warning';
+                      return `
+                        <div class="px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+                          <div class="flex items-center gap-3.5 min-w-0">
+                            <span class="font-mono text-xs font-semibold tabular-nums px-2.5 py-1 rounded-lg surface-sub shrink-0">${esc(a.time)}</span>
+                            <div class="min-w-0">
+                              <div class="flex items-center gap-2 flex-wrap">
+                                <button data-open-patient="${esc(a.patientId)}" class="font-semibold text-sm hover:underline cursor-pointer">${esc(p ? p.name : 'Paciente')}</button>
+                                <span class="text-xs text-[var(--muted-foreground)]">${esc(p ? `${p.species} · ${p.owner}` : '')}</span>
+                              </div>
+                              <div class="text-xs text-[var(--muted-foreground)]">${esc(a.type)}${a.notes ? ' — ' + esc(a.notes) : ''}</div>
+                            </div>
+                          </div>
+                          <div class="flex items-center gap-2 shrink-0 flex-wrap">
+                            <span class="badge ${sCls}">${esc(a.status)}</span>
+                            <button data-cycle-appt="${esc(a.id)}" class="btn btn-secondary py-1 px-2.5 text-xs">Avanzar estado</button>
+                            <button data-delete-appt="${esc(a.id)}" class="btn btn-ghost py-1 px-2 text-xs text-[var(--muted-foreground)]" title="Eliminar cita">✕</button>
+                          </div>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      // ============================================================
+      // VIEW 5: TRIAJE & GUÍA CLÍNICA
+      // ============================================================
+      const TRIAGE_QUESTIONS = [
+        { id: 'resp', level: 'rojo', text: 'Dificultad respiratoria grave, boca abierta (gatos), cianosis o jadeo extremo.' },
+        { id: 'shock', level: 'rojo', text: 'Colapso, inconsciencia, convulsiones activas o mucosas blancas/azules.' },
+        { id: 'bleed', level: 'rojo', text: 'Hemorragia activa profusa o distensión abdominal aguda con arcadas (sospecha GDV).' },
+        { id: 'urinary', level: 'rojo', text: 'Gato o perro intentando orinar sin éxito (posible obstrucción uretral).' },
+        { id: 'toxin', level: 'naranja', text: 'Ingestión reciente de tóxico (lirios, chocolate, xilitol, AINEs, raticida).' },
+        { id: 'vomit', level: 'naranja', text: 'Vómitos/diarrea hemorrágica repetidos, dolor abdominal intenso o hipertermia > 40 °C.' },
+        { id: 'trauma', level: 'naranja', text: 'Atropello, caída de altura, mordedura profunda o fractura expuesta.' },
+        { id: 'lethargy', level: 'amarillo', text: 'Apatía marcada, anorexia > 24 h (gatos) o > 48 h (perros), fiebre leve.' },
+        { id: 'limp', level: 'amarillo', text: 'Cojera aguda, herida menor sangrante controlada o secreción ocular con blefarospasmo.' }
+      ];
+
+      function renderReferencia() {
+        const sub = state.ui.refSubtab || 'triaje';
+        return `
+          <div class="view-enter space-y-5">
+            <div class="inline-flex gap-1 p-1 rounded-xl surface-sub overflow-x-auto max-w-full">
+              <button data-ref-tab="triaje" class="subtab ${sub === 'triaje' ? 'active' : ''}">Triaje de urgencias</button>
+              <button data-ref-tab="constantes" class="subtab ${sub === 'constantes' ? 'active' : ''}">Constantes fisiológicas</button>
+              <button data-ref-tab="toxicologia" class="subtab ${sub === 'toxicologia' ? 'active' : ''}">Toxicología rápida</button>
+            </div>
+
+            ${sub === 'triaje' ? renderRefTriaje() : ''}
+            ${sub === 'constantes' ? renderRefConstantes() : ''}
+            ${sub === 'toxicologia' ? renderRefToxicologia() : ''}
+          </div>
+        `;
+      }
+
+      function renderRefTriaje() {
+        const selectedIds = Object.keys(triageState.checks).filter(k => triageState.checks[k]);
+        const hasRed = selectedIds.some(id => TRIAGE_QUESTIONS.find(q => q.id === id)?.level === 'rojo');
+        const hasOrange = selectedIds.some(id => TRIAGE_QUESTIONS.find(q => q.id === id)?.level === 'naranja');
+        const hasYellow = selectedIds.some(id => TRIAGE_QUESTIONS.find(q => q.id === id)?.level === 'amarillo');
+
+        let result = {
+          code: 'VERDE · Estable',
+          cls: 'callout-success',
+          color: 'var(--success)',
+          wait: 'Atención rutinaria / programable',
+          steps: [
+            'Realizar anamnesis completa y examen físico sistemático.',
+            'Registrar constantes basales (T°, FC, FR, TRC, peso) en el expediente SOAP.',
+            'Definir plan diagnóstico o preventivo según motivo de consulta.'
+          ]
+        };
+        if (hasRed) {
+          result = {
+            code: 'ROJO · Emergencia vital (Inmediato)',
+            cls: 'callout-error',
+            color: 'var(--error)',
+            wait: '0 minutos — Pasar directo a sala de estabilización',
+            steps: [
+              'Evaluar y asegurar vía aérea (A), respiración / oxígeno flujo libre (B) y circulación (C).',
+              'Canalizar acceso venoso inmediato (extraer muestra basal de sangre/glucosa si es posible).',
+              'Monitorizar ECG, SpO₂, presión arterial y temperatura continua antes de estudios complementarios.',
+              'Mantener manipulación mínima en gatos y pacientes disneicos.'
+            ]
+          };
+        } else if (hasOrange) {
+          result = {
+            code: 'NARANJA · Muy urgente',
+            cls: 'callout-warning',
+            color: 'var(--warning)',
+            wait: 'Atención en menos de 10–15 minutos',
+            steps: [
+              'Evaluar parámetros de perfusión (TRC, color de mucosas, calidad de pulso, estado mental).',
+              'Considerar descontaminación gástrica inmediata si aplica (tóxico <2–4 h y alerta).',
+              'Iniciar analgesia multimodal y fluidoterapia según déficit estimado.',
+              'Reevaluar triaje cada 15 minutos hasta estabilizar.'
+            ]
+          };
+        } else if (hasYellow) {
+          result = {
+            code: 'AMARILLO · Urgente moderado',
+            cls: 'callout-primary',
+            color: 'var(--primary)',
+            wait: 'Atención en 30–60 minutos',
+            steps: [
+              'Mantener al paciente en área tranquila y monitorizar evolución en sala de espera.',
+              'Tomar temperatura, peso y constantes básicas durante la recepción.',
+              'Priorizar hidratación y descartar descompensación si es cachorro, geriátrico o felino anoréxico.'
+            ]
+          };
+        }
+
+        return `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <div class="surface-card p-5 lg:col-span-7 space-y-3">
+              <div class="flex items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+                <div>
+                  <h2 class="font-semibold text-[15px]">Evaluación rápida de signos clínicos</h2>
+                  <p class="text-xs text-[var(--muted-foreground)]">Marca los hallazgos presentes en la recepción</p>
+                </div>
+                ${selectedIds.length ? `<button id="btn-clear-triage" class="btn btn-ghost py-1 px-2 text-xs">Limpiar</button>` : ''}
+              </div>
+              <div class="space-y-2">
+                ${TRIAGE_QUESTIONS.map(q => {
+                  const checked = !!triageState.checks[q.id];
+                  const pillCls = q.level === 'rojo' ? 'badge-error' : q.level === 'naranja' ? 'badge-warning' : 'badge-primary';
+                  return `
+                    <label class="surface-sub surface-hover p-3 flex items-start gap-3 cursor-pointer transition">
+                      <input type="checkbox" data-triage-check="${q.id}" ${checked ? 'checked' : ''} class="mt-0.5 accent-[var(--primary)] w-4 h-4 shrink-0" />
+                      <span class="text-xs leading-relaxed flex-1">${esc(q.text)}</span>
+                      <span class="badge ${pillCls} shrink-0 capitalize">${q.level}</span>
+                    </label>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 space-y-4">
+              <div class="${result.cls} p-5 space-y-3">
+                <div class="text-xs font-semibold uppercase tracking-wide" style="color: ${result.color};">Clasificación actual</div>
+                <div class="text-xl font-bold tracking-tight" style="color: ${result.color};">${result.code}</div>
+                <div class="text-xs font-medium">${result.wait}</div>
+                <ul class="space-y-2 pt-2 border-t border-[var(--card-border)] text-xs leading-relaxed">
+                  ${result.steps.map(s => `<li class="flex gap-2"><span style="color: ${result.color};">•</span><span>${esc(s)}</span></li>`).join('')}
+                </ul>
+              </div>
+              <div class="surface-card p-4 text-xs text-[var(--muted-foreground)]">
+                <strong class="text-[var(--foreground)]">Regla práctica ABC:</strong> En cualquier paciente que ingrese en decúbito, disneico o con sospecha de intoxicación aguda, notificar inmediatamente al médico de turno antes de completar el papeleo administrativo.
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderRefConstantes() {
+        return `
+          <div class="surface-card overflow-hidden">
+            <div class="p-5 border-b border-[var(--card-border)]">
+              <h2 class="font-semibold text-[15px]">Valores fisiológicos normales de referencia</h2>
+              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Pacientes adultos en reposo. Cachorros y neonatos suelen presentar frecuencias más elevadas y temperaturas ligeramente distintas.</p>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs min-w-[680px]">
+                <thead class="border-b border-[var(--card-border)] text-[var(--muted-foreground)]" style="background: color-mix(in srgb, var(--foreground) 2.5%, transparent);">
+                  <tr>
+                    <th class="py-3 px-4 font-semibold">Especie</th>
+                    <th class="py-3 px-4 font-semibold">Temp. rectal</th>
+                    <th class="py-3 px-4 font-semibold">Frec. cardíaca</th>
+                    <th class="py-3 px-4 font-semibold">Frec. resp.</th>
+                    <th class="py-3 px-4 font-semibold">TRC</th>
+                    <th class="py-3 px-4 font-semibold">Hematocrito</th>
+                    <th class="py-3 px-4 font-semibold">Proteínas tot.</th>
+                    <th class="py-3 px-4 font-semibold">Presión art.</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[var(--card-border)]">
+                  ${NORMAL_CONSTANTS_TABLE.map(r => `
+                    <tr class="surface-hover">
+                      <td class="py-3 px-4 font-semibold">${esc(r.species)}</td>
+                      <td class="py-3 px-4 font-mono tabular-nums">${esc(r.temp)}</td>
+                      <td class="py-3 px-4 font-mono tabular-nums">${esc(r.hr)}</td>
+                      <td class="py-3 px-4 font-mono tabular-nums">${esc(r.rr)}</td>
+                      <td class="py-3 px-4 font-mono tabular-nums">${esc(r.crt)}</td>
+                      <td class="py-3 px-4 font-mono tabular-nums">${esc(r.hct)}</td>
+                      <td class="py-3 px-4 font-mono tabular-nums">${esc(r.tp)}</td>
+                      <td class="py-3 px-4 font-mono tabular-nums text-[var(--muted-foreground)]">${esc(r.bp)}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+            <div class="px-5 py-3 border-t border-[var(--card-border)] text-xs text-[var(--muted-foreground)] space-y-1">
+              <p>* Perros: razas gigantes ~60 lpm; razas pequeñas y cachorros hasta 140 lpm. ** Gatos: en reposo 120–140 lpm; en clínica por estrés frecuentemente 160–220 lpm. *** Bovinos: vaca lechera en lactancia 26–50 rpm (Merck).</p>
+              <p><strong>Fuentes:</strong> Merck/MSD Veterinary Manual (2024–2026) y California Veterinary Emergency Team (UC Davis).</p>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderRefToxicologia() {
+        const q = filters.toxinSearch.trim().toLowerCase();
+        const list = TOXINS.filter(t => !q || t.name.toLowerCase().includes(q) || t.affected.toLowerCase().includes(q) || t.signs.toLowerCase().includes(q));
+        return `
+          <div class="space-y-4">
+            <div class="relative max-w-md">
+              <svg class="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted-foreground)]" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input id="toxin-search-input" type="search" value="${esc(filters.toxinSearch)}" placeholder="Buscar tóxico (lirios, xilitol, ibuprofeno...)" class="field pl-9" />
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${list.length === 0 ? `
+                <div class="surface-card p-8 text-center text-xs text-[var(--muted-foreground)] md:col-span-2">No se encontraron tóxicos que coincidan con la búsqueda.</div>
+              ` : list.map(t => {
+                const sCls = t.severity === 'Crítica' ? 'badge-error' : t.severity === 'Alta' ? 'badge-warning' : 'badge-primary';
+                return `
+                  <article class="surface-card p-4 space-y-2.5 flex flex-col">
+                    <div class="flex items-start justify-between gap-2">
+                      <div>
+                        <h3 class="font-semibold text-sm">${esc(t.name)}</h3>
+                        <div class="text-xs text-[var(--muted-foreground)]">Especies: ${esc(t.affected)}</div>
+                      </div>
+                      <span class="badge ${sCls} shrink-0">${esc(t.severity)}</span>
+                    </div>
+                    <div class="text-xs surface-sub px-3 py-2"><strong class="text-[var(--foreground)]">Dosis de riesgo:</strong> ${esc(t.toxicDose)}</div>
+                    <div class="text-xs leading-relaxed"><strong class="text-[var(--foreground)]">Signos clínicos:</strong> <span class="text-[var(--muted-foreground)]">${esc(t.signs)}</span></div>
+                    <div class="text-xs leading-relaxed pt-2 border-t border-[var(--card-border)]"><strong class="text-[var(--primary)]">Protocolo inicial:</strong> ${esc(t.protocol)}</div>
+                  </article>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      // ============================================================
+      // MODALS (New Patient, SOAP, Vaccine, Weight, Appt, Search)
+      // ============================================================
+      function openModal(title, bodyHtml, onMount) {
+        const root = document.getElementById('modal-root');
+        const panel = document.getElementById('modal-panel');
+        panel.innerHTML = `
+          <div class="px-5 py-3.5 border-b border-[var(--card-border)] flex items-center justify-between gap-3 shrink-0">
+            <h2 class="font-semibold text-[15px]">${esc(title)}</h2>
+            <button id="modal-close-btn" class="btn btn-ghost py-1 px-2 text-base" aria-label="Cerrar">×</button>
+          </div>
+          <div class="p-5 overflow-y-auto flex-1">${bodyHtml}</div>
+        `;
+        root.classList.remove('hidden');
+        root.classList.add('flex');
+        document.getElementById('modal-close-btn').addEventListener('click', closeModal);
+        if (onMount) onMount(panel);
+      }
+
+      function closeModal() {
+        const root = document.getElementById('modal-root');
+        root.classList.add('hidden');
+        root.classList.remove('flex');
+      }
+
+      function openNewPatientModal() {
+        openModal('Registrar nuevo paciente', `
+          <form id="form-new-patient" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label class="block space-y-1">
+                <span class="text-xs font-medium text-[var(--muted-foreground)]">Nombre del paciente *</span>
+                <input name="name" required class="field" placeholder="Ej. Toby" />
+              </label>
+              <label class="block space-y-1">
+                <span class="text-xs font-medium text-[var(--muted-foreground)]">Especie *</span>
+                <select name="species" class="field">
+                  <option value="Canino">Perro (Canino)</option>
+                  <option value="Felino">Gato (Felino)</option>
+                  <option value="Conejo">Conejo</option>
+                  <option value="Ave">Ave</option>
+                </select>
+              </label>
+              <label class="block space-y-1">
+                <span class="text-xs font-medium text-[var(--muted-foreground)]">Raza</span>
+                <input name="breed" class="field" placeholder="Ej. Mestizo, Siamés..." />
+              </label>
+              <label class="block space-y-1">
+                <span class="text-xs font-medium text-[var(--muted-foreground)]">Sexo</span>
+                <select name="sex" class="field">
+                  <option value="Macho entero">Macho entero</option>
+                  <option value="Macho castrado">Macho castrado</option>
+                  <option value="Hembra entera">Hembra entera</option>
+                  <option value="Hembra esterilizada">Hembra esterilizada</option>
+                </select>
+              </label>
+              <label class="block space-y-1">
+                <span class="text-xs font-medium text-[var(--muted-foreground)]">Fecha de nacimiento</span>
+                <input name="birthDate" type="date" class="field" value="${getTodayISO(-365)}" />
+              </label>
+              <label class="block space-y-1">
+                <span class="text-xs font-medium text-[var(--muted-foreground)]">Peso actual (kg) *</span>
+                <input name="weight" type="number" step="0.001" min="0.01" required class="field font-mono" placeholder="Ej. 10.5" />
+              </label>
+              <label class="block space-y-1">
+                <span class="text-xs font-medium text-[var(--muted-foreground)]">Tutor / Propietario *</span>
+                <input name="owner" required class="field" placeholder="Nombre completo" />
+              </label>
+              <label class="block space-y-1">
+                <span class="text-xs font-medium text-[var(--muted-foreground)]">Teléfono</span>
+                <input name="phone" class="field" placeholder="+506 8888-0000" />
+              </label>
+              <label class="block space-y-1">
+                <span class="text-xs font-medium text-[var(--muted-foreground)]">Microchip</span>
+                <input name="microchip" class="field font-mono" placeholder="Opcional" />
+              </label>
+              <label class="block space-y-1">
+                <span class="text-xs font-medium text-[var(--muted-foreground)]">Alergias medicamentosas</span>
+                <input name="allergies" class="field" placeholder="Ej. Penicilina, AINEs" />
+              </label>
+            </div>
+            <label class="block space-y-1">
+              <span class="text-xs font-medium text-[var(--muted-foreground)]">Notas clínicas iniciales</span>
+              <textarea name="notes" class="field" placeholder="Comportamiento, antecedentes relevantes..."></textarea>
+            </label>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="document.getElementById('modal-close-btn').click()" class="btn btn-secondary">Cancelar</button>
+              <button type="submit" class="btn btn-primary">Guardar paciente</button>
+            </div>
+          </form>
+        `, (panel) => {
+          panel.querySelector('#form-new-patient').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const weight = Number(fd.get('weight'));
+            const newP = {
+              id: uid('p'),
+              name: String(fd.get('name')).trim(),
+              species: String(fd.get('species')),
+              breed: String(fd.get('breed') || '').trim(),
+              sex: String(fd.get('sex')),
+              birthDate: String(fd.get('birthDate')),
+              weight,
+              microchip: String(fd.get('microchip') || '').trim(),
+              allergies: String(fd.get('allergies') || '').trim(),
+              owner: String(fd.get('owner')).trim(),
+              phone: String(fd.get('phone') || '').trim(),
+              notes: String(fd.get('notes') || '').trim(),
+              weights: [{ date: getTodayISO(0), kg: weight }],
+              consultations: [],
+              vaccines: []
+            };
+            state.patients.unshift(newP);
+            closeModal();
+            toast(`Expediente de ${newP.name} creado.`, 'success');
+            navigate('pacientes', { patientId: newP.id, patientSubtab: 'resumen' });
+          });
+        });
+      }
+
+      function openSoapModal(patientId) {
+        const p = getPatient(patientId);
+        if (!p) return;
+        const meta = SPECIES_META[p.species] || SPECIES_META.Canino;
+        openModal(`Nueva consulta SOAP — ${p.name}`, `
+          <form id="form-soap" class="space-y-3.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label class="block space-y-1">
+                <span class="text-xs font-medium text-[var(--muted-foreground)]">Motivo de consulta *</span>
+                <input name="reason" required class="field" placeholder="Ej. Control dermatológico, vómito..." />
+              </label>
+              <label class="block space-y-1">
+                <span class="text-xs font-medium text-[var(--muted-foreground)]">Fecha</span>
+                <input name="date" type="date" value="${getTodayISO(0)}" class="field" />
+              </label>
+            </div>
+            <div class="surface-sub p-3 space-y-2">
+              <div class="text-xs font-medium text-[var(--muted-foreground)]">Constantes vitales (rango ${esc(p.species)}: T° ${meta.vitals.temp.join('–')}°C · FC ${meta.vitals.hr.join('–')} lpm · FR ${meta.vitals.rr.join('–')} rpm)</div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <label class="block"><span class="text-xs text-[var(--muted-foreground)]">Temp (°C)</span><input name="temp" type="number" step="0.1" class="field font-mono" placeholder="38.5" /></label>
+                <label class="block"><span class="text-xs text-[var(--muted-foreground)]">FC (lpm)</span><input name="hr" type="number" class="field font-mono" placeholder="100" /></label>
+                <label class="block"><span class="text-xs text-[var(--muted-foreground)]">FR (rpm)</span><input name="rr" type="number" class="field font-mono" placeholder="24" /></label>
+                <label class="block"><span class="text-xs text-[var(--muted-foreground)]">Peso (kg)</span><input name="weight" type="number" step="0.001" value="${p.weight}" class="field font-mono" /></label>
+              </div>
+            </div>
+            <label class="block space-y-1">
+              <span class="text-xs font-medium text-[var(--primary)]">S · Subjetivo (Anamnesis)</span>
+              <textarea name="s" class="field" placeholder="Síntomas reportados por el tutor, duración, apetito..."></textarea>
+            </label>
+            <label class="block space-y-1">
+              <span class="text-xs font-medium text-[var(--primary)]">O · Objetivo (Examen físico y pruebas)</span>
+              <textarea name="o" class="field" placeholder="Hallazgos clínicos, auscultación, mucosas, laboratorio..."></textarea>
+            </label>
+            <label class="block space-y-1">
+              <span class="text-xs font-medium text-[var(--primary)]">A · Evaluación / Diagnóstico *</span>
+              <textarea name="a" required class="field" placeholder="Diagnóstico presuntivo o definitivo..."></textarea>
+            </label>
+            <label class="block space-y-1">
+              <span class="text-xs font-medium text-[var(--primary)]">P · Plan (Tratamiento y seguimiento) *</span>
+              <textarea name="p" required class="field" placeholder="Fármacos, dosis, dieta, fecha de control..."></textarea>
+            </label>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="document.getElementById('modal-close-btn').click()" class="btn btn-secondary">Cancelar</button>
+              <button type="submit" class="btn btn-primary">Guardar consulta</button>
+            </div>
+          </form>
+        `, (panel) => {
+          panel.querySelector('#form-soap').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const wt = fd.get('weight') ? Number(fd.get('weight')) : p.weight;
+            const date = String(fd.get('date') || getTodayISO(0));
+            const entry = {
+              id: uid('c'),
+              date,
+              reason: String(fd.get('reason')).trim(),
+              vitals: {
+                temp: fd.get('temp') ? Number(fd.get('temp')) : '',
+                hr: fd.get('hr') ? Number(fd.get('hr')) : '',
+                rr: fd.get('rr') ? Number(fd.get('rr')) : '',
+                weight: wt
+              },
+              s: String(fd.get('s') || '').trim(),
+              o: String(fd.get('o') || '').trim(),
+              a: String(fd.get('a')).trim(),
+              p: String(fd.get('p')).trim()
+            };
+            p.consultations = p.consultations || [];
+            p.consultations.unshift(entry);
+            if (wt && wt > 0) {
+              p.weight = wt;
+              p.weights = p.weights || [];
+              p.weights.push({ date, kg: wt });
+            }
+            saveState();
+            closeModal();
+            toast('Consulta SOAP guardada en el expediente.', 'success');
+            render();
+          });
+        });
+      }
+
+      function openVaccineModal(patientId) {
+        const p = getPatient(patientId);
+        if (!p) return;
+        const suggestions = p.species === 'Felino'
+          ? ['Triple Felina (FVRCP)', 'Leucemia Felina (FeLV)', 'Rabia', 'Desparasitación interna']
+          : ['Séxtuple (DHPP+L)', 'Rabia', 'Bordetella', 'Giardia', 'Desparasitación interna'];
+        openModal(`Registrar vacuna / preventivo — ${p.name}`, `
+          <form id="form-vac" class="space-y-4">
+            <label class="block space-y-1">
+              <span class="text-xs font-medium text-[var(--muted-foreground)]">Biológico o producto *</span>
+              <input name="name" required list="vac-suggestions" class="field" placeholder="Selecciona o escribe..." />
+              <datalist id="vac-suggestions">${suggestions.map(s => `<option value="${esc(s)}">`).join('')}</datalist>
+            </label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label class="block space-y-1">
+                <span class="text-xs font-medium text-[var(--muted-foreground)]">Fecha de aplicación</span>
+                <input name="date" type="date" value="${getTodayISO(0)}" class="field" />
+              </label>
+              <label class="block space-y-1">
+                <span class="text-xs font-medium text-[var(--muted-foreground)]">Próxima dosis</span>
+                <input name="nextDue" type="date" value="${getTodayISO(365)}" class="field" />
+              </label>
+            </div>
+            <label class="block space-y-1">
+              <span class="text-xs font-medium text-[var(--muted-foreground)]">Número de lote (opcional)</span>
+              <input name="lot" class="field font-mono" placeholder="Ej. L2601B" />
+            </label>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="document.getElementById('modal-close-btn').click()" class="btn btn-secondary">Cancelar</button>
+              <button type="submit" class="btn btn-primary">Registrar</button>
+            </div>
+          </form>
+        `, (panel) => {
+          panel.querySelector('#form-vac').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            p.vaccines = p.vaccines || [];
+            p.vaccines.unshift({
+              id: uid('v'),
+              name: String(fd.get('name')).trim(),
+              date: String(fd.get('date')),
+              nextDue: String(fd.get('nextDue')),
+              lot: String(fd.get('lot') || '').trim()
+            });
+            saveState();
+            closeModal();
+            toast('Vacuna registrada correctamente.', 'success');
+            render();
+          });
+        });
+      }
+
+      function openWeightModal(patientId) {
+        const p = getPatient(patientId);
+        if (!p) return;
+        openModal(`Registrar peso — ${p.name}`, `
+          <form id="form-wt" class="space-y-4">
+            <div class="grid grid-cols-2 gap-3">
+              <label class="block space-y-1">
+                <span class="text-xs font-medium text-[var(--muted-foreground)]">Peso (kg) *</span>
+                <input name="kg" type="number" step="0.001" min="0.01" required value="${p.weight}" class="field font-mono" />
+              </label>
+              <label class="block space-y-1">
+                <span class="text-xs font-medium text-[var(--muted-foreground)]">Fecha</span>
+                <input name="date" type="date" value="${getTodayISO(0)}" class="field" />
+              </label>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="document.getElementById('modal-close-btn').click()" class="btn btn-secondary">Cancelar</button>
+              <button type="submit" class="btn btn-primary">Guardar peso</button>
+            </div>
+          </form>
+        `, (panel) => {
+          panel.querySelector('#form-wt').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const kg = Number(fd.get('kg'));
+            const date = String(fd.get('date') || getTodayISO(0));
+            p.weight = kg;
+            p.weights = p.weights || [];
+            p.weights.push({ date, kg });
+            saveState();
+            closeModal();
+            toast(`Peso actualizado a ${formatWeight(kg)}.`, 'success');
+            render();
+          });
+        });
+      }
+
+      function openNewApptModal() {
+        if (state.patients.length === 0) {
+          toast('Primero registra al menos un paciente.', 'error');
+          return;
+        }
+        openModal('Agendar nueva cita', `
+          <form id="form-appt" class="space-y-4">
+            <label class="block space-y-1">
+              <span class="text-xs font-medium text-[var(--muted-foreground)]">Paciente *</span>
+              <select name="patientId" class="field">
+                ${state.patients.map(p => `<option value="${esc(p.id)}">${esc(p.name)} — ${esc(p.species)} (${esc(p.owner)})</option>`).join('')}
+              </select>
+            </label>
+            <div class="grid grid-cols-2 gap-3">
+              <label class="block space-y-1">
+                <span class="text-xs font-medium text-[var(--muted-foreground)]">Fecha *</span>
+                <input name="date" type="date" required value="${getTodayISO(0)}" class="field" />
+              </label>
+              <label class="block space-y-1">
+                <span class="text-xs font-medium text-[var(--muted-foreground)]">Hora *</span>
+                <input name="time" type="time" required value="10:00" class="field font-mono" />
+              </label>
+            </div>
+            <label class="block space-y-1">
+              <span class="text-xs font-medium text-[var(--muted-foreground)]">Tipo de cita</span>
+              <select name="type" class="field">
+                <option value="Consulta general">Consulta general</option>
+                <option value="Vacunación">Vacunación</option>
+                <option value="Control post-operatorio">Control post-operatorio</option>
+                <option value="Cirugía">Cirugía</option>
+                <option value="Odontología">Odontología</option>
+                <option value="Laboratorio">Laboratorio / Diagnóstico</option>
+                <option value="Urgencia">Urgencia</option>
+              </select>
+            </label>
+            <label class="block space-y-1">
+              <span class="text-xs font-medium text-[var(--muted-foreground)]">Notas</span>
+              <input name="notes" class="field" placeholder="Ayuno, motivo breve..." />
+            </label>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="document.getElementById('modal-close-btn').click()" class="btn btn-secondary">Cancelar</button>
+              <button type="submit" class="btn btn-primary">Agendar cita</button>
+            </div>
+          </form>
+        `, (panel) => {
+          panel.querySelector('#form-appt').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            state.appointments.push({
+              id: uid('a'),
+              patientId: String(fd.get('patientId')),
+              date: String(fd.get('date')),
+              time: String(fd.get('time')),
+              type: String(fd.get('type')),
+              status: 'Programada',
+              notes: String(fd.get('notes') || '').trim()
+            });
+            saveState();
+            closeModal();
+            toast('Cita agendada.', 'success');
+            render();
+          });
+        });
+      }
+
+      function openQuickSearch() {
+        openModal('Búsqueda rápida', `
+          <div class="space-y-3">
+            <input id="qs-input" type="search" class="field" placeholder="Busca pacientes, medicamentos o tóxicos..." autofocus />
+            <div id="qs-results" class="space-y-1.5 max-h-72 overflow-y-auto"></div>
+          </div>
+        `, (panel) => {
+          const inp = panel.querySelector('#qs-input');
+          const res = panel.querySelector('#qs-results');
+          const update = () => {
+            const q = inp.value.trim().toLowerCase();
+            const items = [];
+            state.patients.forEach(p => {
+              if (!q || p.name.toLowerCase().includes(q) || p.owner.toLowerCase().includes(q) || p.species.toLowerCase().includes(q)) {
+                items.push({ kind: 'Paciente', title: `${p.name} (${p.species})`, sub: `${p.owner} · ${formatWeight(p.weight)}`, run: () => navigate('pacientes', { patientId: p.id, patientSubtab: 'resumen' }) });
+              }
+            });
+            DRUGS.forEach(d => {
+              if (q && (d.name.toLowerCase().includes(q) || d.group.toLowerCase().includes(q))) {
+                items.push({ kind: 'Fármaco', title: d.name, sub: d.group, run: () => { calcState.drugId = d.id; const r = d.species[calcState.species]; if (r && !r.blocked) calcState.doseMgKg = r.def; navigate('calculadoras', { calcSubtab: 'dosis' }); } });
+              }
+            });
+            TOXINS.forEach(t => {
+              if (q && (t.name.toLowerCase().includes(q) || t.signs.toLowerCase().includes(q))) {
+                items.push({ kind: 'Toxicología', title: t.name, sub: `Severidad ${t.severity}`, run: () => { filters.toxinSearch = t.name; navigate('referencia', { refSubtab: 'toxicologia' }); } });
+              }
+            });
+            if (items.length === 0) {
+              res.innerHTML = `<div class="py-6 text-center text-xs text-[var(--muted-foreground)]">Sin resultados para "${esc(q)}".</div>`;
+              return;
+            }
+            res.innerHTML = items.slice(0, 10).map((it, idx) => `
+              <button data-qs-idx="${idx}" class="w-full text-left p-2.5 rounded-lg surface-hover flex items-center justify-between gap-3 cursor-pointer">
+                <div class="min-w-0">
+                  <div class="text-sm font-medium truncate">${esc(it.title)}</div>
+                  <div class="text-xs text-[var(--muted-foreground)] truncate">${esc(it.sub)}</div>
+                </div>
+                <span class="badge badge-neutral shrink-0">${esc(it.kind)}</span>
+              </button>
+            `).join('');
+            res.querySelectorAll('[data-qs-idx]').forEach(btn => {
+              btn.addEventListener('click', () => {
+                closeModal();
+                items[Number(btn.dataset.qsIdx)].run();
+              });
+            });
+          };
+          inp.addEventListener('input', update);
+          update();
+          setTimeout(() => inp.focus(), 40);
+        });
+      }
+
+      // ============================================================
+      // MAIN RENDER & EVENT BINDING
+      // ============================================================
+      function render() {
+        updateChrome();
+        const container = document.getElementById('app-content');
+        let html = '';
+        if (state.ui.route === 'inicio') html = renderInicio();
+        else if (state.ui.route === 'pacientes') html = renderPacientes();
+        else if (state.ui.route === 'calculadoras') html = renderCalculadoras();
+        else if (state.ui.route === 'agenda') html = renderAgenda();
+        else if (state.ui.route === 'referencia') html = renderReferencia();
+        container.innerHTML = html;
+        bindDynamicEvents(container);
+      }
+
+      function bindDynamicEvents(root) {
+        // Quick action shortcuts on Inicio
+        root.querySelector('[data-action="go-calc-dosis"]')?.addEventListener('click', () => navigate('calculadoras', { calcSubtab: 'dosis' }));
+        root.querySelector('[data-action="go-triage"]')?.addEventListener('click', () => navigate('referencia', { refSubtab: 'triaje' }));
+        root.querySelector('[data-action="go-tox"]')?.addEventListener('click', () => navigate('referencia', { refSubtab: 'toxicologia' }));
+        root.querySelector('[data-action="go-agenda"]')?.addEventListener('click', () => navigate('agenda'));
+
+        // Open patient links
+        root.querySelectorAll('[data-open-patient]').forEach(el => {
+          el.addEventListener('click', () => {
+            navigate('pacientes', { patientId: el.dataset.openPatient, patientSubtab: el.dataset.openSubtab || 'resumen' });
+          });
+        });
+
+        // Patient list filter/search
+        const pSearch = root.querySelector('#patient-search-input');
+        if (pSearch) {
+          pSearch.addEventListener('input', (e) => {
+            filters.patientSearch = e.target.value;
+            const pos = e.target.selectionStart;
+            render();
+            const nf = document.getElementById('patient-search-input');
+            if (nf) { nf.focus(); nf.setSelectionRange(pos, pos); }
+          });
+        }
+        root.querySelectorAll('[data-filter-species]').forEach(b => {
+          b.addEventListener('click', () => { filters.patientSpecies = b.dataset.filterSpecies; render(); });
+        });
+        root.querySelectorAll('[data-select-patient]').forEach(b => {
+          b.addEventListener('click', () => {
+            state.ui.selectedPatientId = b.dataset.selectPatient;
+            state.ui.mobilePatientOpen = true;
+            saveState();
+            render();
+          });
+        });
+        root.querySelector('[data-action="mobile-back-patients"]')?.addEventListener('click', () => {
+          state.ui.mobilePatientOpen = false;
+          render();
+        });
+
+        // Patient detail subtabs & modals
+        root.querySelectorAll('[data-patient-tab]').forEach(b => {
+          b.addEventListener('click', () => {
+            state.ui.patientSubtab = b.dataset.patientTab;
+            saveState();
+            render();
+          });
+        });
+        root.querySelector('[data-action="modal-soap"]')?.addEventListener('click', (e) => openSoapModal(e.currentTarget.dataset.patientId));
+        root.querySelector('[data-action="modal-vaccine"]')?.addEventListener('click', (e) => openVaccineModal(e.currentTarget.dataset.patientId));
+        root.querySelector('[data-action="modal-weight"]')?.addEventListener('click', (e) => openWeightModal(e.currentTarget.dataset.patientId));
+
+        root.querySelectorAll('[data-calc-for-patient]').forEach(b => {
+          b.addEventListener('click', () => {
+            const p = getPatient(b.dataset.calcForPatient);
+            if (p) {
+              calcState.patientId = p.id;
+              calcState.species = p.species;
+              calcState.weight = p.weight;
+              const d = DRUGS.find(x => x.id === calcState.drugId);
+              if (d && d.species[p.species] && !d.species[p.species].blocked) {
+                calcState.doseMgKg = d.species[p.species].def;
+              }
+            }
+            navigate('calculadoras', { calcSubtab: 'dosis' });
+          });
+        });
+
+        root.querySelectorAll('[data-delete-patient]').forEach(b => {
+          b.addEventListener('click', () => {
+            const id = b.dataset.deletePatient;
+            const p = getPatient(id);
+            if (!p) return;
+            if (!confirm(`¿Eliminar el expediente de ${p.name}? Esta acción no se puede deshacer.`)) return;
+            state.patients = state.patients.filter(x => x.id !== id);
+            state.appointments = state.appointments.filter(a => a.patientId !== id);
+            state.ui.selectedPatientId = state.patients[0]?.id || null;
+            state.ui.mobilePatientOpen = false;
+            saveState();
+            toast(`Expediente de ${p.name} eliminado.`);
+            render();
+          });
+        });
+
+        root.querySelectorAll('[data-renew-vaccine]').forEach(b => {
+          b.addEventListener('click', () => {
+            const p = getPatient(b.dataset.patientId);
+            const v = p?.vaccines?.find(x => x.id === b.dataset.renewVaccine);
+            if (v) {
+              v.date = getTodayISO(0);
+              v.nextDue = getTodayISO(365);
+              saveState();
+              toast(`${v.name} renovada para ${p.name}.`, 'success');
+              render();
+            }
+          });
+        });
+
+        // Calculator subtabs & controls
+        root.querySelectorAll('[data-calc-tab]').forEach(b => {
+          b.addEventListener('click', () => { state.ui.calcSubtab = b.dataset.calcTab; saveState(); render(); });
+        });
+        root.querySelector('#calc-patient-select')?.addEventListener('change', (e) => {
+          calcState.patientId = e.target.value;
+          const p = getPatient(e.target.value);
+          if (p) {
+            calcState.species = p.species;
+            calcState.weight = p.weight;
+            const d = DRUGS.find(x => x.id === calcState.drugId);
+            if (d) {
+              const df = d.formulations.findIndex(f => Array.isArray(f.defaultFor) && f.defaultFor.includes(p.species));
+              if (df >= 0) calcState.formIdx = df;
+              if (d.species[p.species] && !d.species[p.species].blocked) calcState.doseMgKg = d.species[p.species].def;
+            }
+          }
+          render();
+        });
+        root.querySelector('#calc-species-select')?.addEventListener('change', (e) => {
+          calcState.species = e.target.value;
+          calcState.patientId = '';
+          const d = DRUGS.find(x => x.id === calcState.drugId);
+          if (d) {
+            const df = d.formulations.findIndex(f => Array.isArray(f.defaultFor) && f.defaultFor.includes(calcState.species));
+            if (df >= 0) calcState.formIdx = df;
+            if (d.species[calcState.species] && !d.species[calcState.species].blocked) calcState.doseMgKg = d.species[calcState.species].def;
+          }
+          render();
+        });
+        root.querySelector('#calc-weight-input')?.addEventListener('change', (e) => { calcState.weight = Number(e.target.value) || 0; render(); });
+        root.querySelector('#calc-drug-select')?.addEventListener('change', (e) => {
+          calcState.drugId = e.target.value;
+          const d = DRUGS.find(x => x.id === calcState.drugId);
+          const df = d ? d.formulations.findIndex(f => Array.isArray(f.defaultFor) && f.defaultFor.includes(calcState.species)) : -1;
+          calcState.formIdx = df >= 0 ? df : 0;
+          if (d?.species[calcState.species] && !d.species[calcState.species].blocked) calcState.doseMgKg = d.species[calcState.species].def;
+          render();
+        });
+        root.querySelector('#calc-form-select')?.addEventListener('change', (e) => { calcState.formIdx = Number(e.target.value); render(); });
+        root.querySelector('#calc-dose-input')?.addEventListener('change', (e) => { calcState.doseMgKg = Number(e.target.value) || 0; render(); });
+        root.querySelector('#calc-dose-slider')?.addEventListener('change', (e) => { calcState.doseMgKg = Number(e.target.value); render(); });
+        root.querySelector('#btn-copy-rx')?.addEventListener('click', (e) => {
+          const text = e.currentTarget.dataset.rx;
+          const fallbackCopy = () => {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+              const ok = document.execCommand('copy');
+              toast(ok ? 'Indicación copiada al portapapeles.' : 'No se pudo copiar automáticamente.', ok ? 'success' : 'error');
+            } catch (err) {
+              toast('No se pudo copiar automáticamente.', 'error');
+            }
+            ta.remove();
+          };
+          if (window.AndroidBridge && typeof window.AndroidBridge.copyText === 'function') {
+            window.AndroidBridge.copyText(text);
+            toast('Indicación copiada al portapapeles.', 'success');
+          } else if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(() => toast('Indicación copiada al portapapeles.', 'success')).catch(fallbackCopy);
+          } else {
+            fallbackCopy();
+          }
+        });
+
+        // Fluid therapy controls
+        ['fl-species:fluidSpecies', 'fl-method:fluidMethod', 'fl-weight:fluidWeight', 'fl-dehyd:dehydration', 'fl-losses:losses', 'fl-hours:replaceHours', 'fl-drop:dropFactor'].forEach(pair => {
+          const [id, key] = pair.split(':');
+          root.querySelector(`#${id}`)?.addEventListener('change', (e) => {
+            calcState[key] = (key === 'fluidSpecies' || key === 'fluidMethod') ? e.target.value : Number(e.target.value);
+            render();
+          });
+        });
+
+        // Energy controls
+        root.querySelector('#en-species')?.addEventListener('change', (e) => {
+          calcState.energySpecies = e.target.value;
+          calcState.energyFactor = e.target.value === 'Felino' ? 1.2 : 1.6;
+          calcState.energyFactorIdx = e.target.value === 'Felino' ? 1 : 2;
+          render();
+        });
+        root.querySelector('#en-weight')?.addEventListener('change', (e) => { calcState.energyWeight = Number(e.target.value) || 0; render(); });
+        root.querySelector('#en-factor')?.addEventListener('change', (e) => {
+          calcState.energyFactor = Number(e.target.value);
+          calcState.energyFactorIdx = e.target.selectedIndex;
+          render();
+        });
+
+        // Misc controls
+        root.querySelector('#misc-species')?.addEventListener('change', (e) => { calcState.miscSpecies = e.target.value; render(); });
+        root.querySelector('#misc-weight')?.addEventListener('change', (e) => { calcState.miscWeight = Number(e.target.value) || 0; render(); });
+        root.querySelector('#misc-age')?.addEventListener('change', (e) => { calcState.miscAgeYears = Number(e.target.value) || 0; render(); });
+        root.querySelector('#misc-size')?.addEventListener('change', (e) => { calcState.miscSize = e.target.value; render(); });
+
+        // Agenda controls
+        root.querySelectorAll('[data-filter-appt]').forEach(b => {
+          b.addEventListener('click', () => { filters.apptStatus = b.dataset.filterAppt; render(); });
+        });
+        root.querySelector('[data-action="modal-appt"]')?.addEventListener('click', openNewApptModal);
+        root.querySelectorAll('[data-cycle-appt]').forEach(b => {
+          b.addEventListener('click', () => {
+            const a = state.appointments.find(x => x.id === b.dataset.cycleAppt);
+            if (!a) return;
+            const order = ['Programada', 'En consulta', 'Completada'];
+            const idx = order.indexOf(a.status);
+            a.status = order[(idx + 1) % order.length];
+            saveState();
+            toast(`Cita marcada como: ${a.status}.`);
+            render();
+          });
+        });
+        root.querySelectorAll('[data-delete-appt]').forEach(b => {
+          b.addEventListener('click', () => {
+            state.appointments = state.appointments.filter(x => x.id !== b.dataset.deleteAppt);
+            saveState();
+            toast('Cita eliminada.');
+            render();
+          });
+        });
+
+        // Reference controls
+        root.querySelectorAll('[data-ref-tab]').forEach(b => {
+          b.addEventListener('click', () => { state.ui.refSubtab = b.dataset.refTab; saveState(); render(); });
+        });
+        root.querySelectorAll('[data-triage-check]').forEach(chk => {
+          chk.addEventListener('change', (e) => {
+            triageState.checks[e.target.dataset.triageCheck] = e.target.checked;
+            render();
+          });
+        });
+        root.querySelector('#btn-clear-triage')?.addEventListener('click', () => { triageState.checks = {}; render(); });
+
+        const toxSearch = root.querySelector('#toxin-search-input');
+        if (toxSearch) {
+          toxSearch.addEventListener('input', (e) => {
+            filters.toxinSearch = e.target.value;
+            const pos = e.target.selectionStart;
+            render();
+            const nf = document.getElementById('toxin-search-input');
+            if (nf) { nf.focus(); nf.setSelectionRange(pos, pos); }
+          });
+        }
+      }
+
+      // Global static listeners
+      document.querySelectorAll('[data-nav]').forEach(btn => {
+        btn.addEventListener('click', () => navigate(btn.dataset.nav));
+      });
+      document.getElementById('btn-new-patient-header').addEventListener('click', openNewPatientModal);
+      document.getElementById('btn-new-appt-header').addEventListener('click', openNewApptModal);
+      document.getElementById('btn-quick-search-sidebar').addEventListener('click', openQuickSearch);
+      document.getElementById('btn-quick-search-mobile').addEventListener('click', openQuickSearch);
+      document.getElementById('btn-reset-demo').addEventListener('click', () => {
+        if (confirm('¿Restablecer todos los datos a los ejemplos iniciales?')) {
+          state = createSeedState();
+          saveState();
+          toast('Datos de demostración restablecidos.', 'success');
+          render();
+        }
+      });
+      document.getElementById('modal-root').addEventListener('click', (e) => {
+        if (e.target.id === 'modal-root') closeModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          openQuickSearch();
+        } else if (e.key === 'Escape') {
+          closeModal();
+        }
+      });
+
+
+      // Android hardware/gesture back button support
+      window.__vetmedHandleBack = function() {
+        const modal = document.getElementById('modal-root');
+        if (modal && !modal.classList.contains('hidden')) {
+          closeModal();
+          return true;
+        }
+        if (state.ui.route === 'pacientes' && state.ui.mobilePatientOpen) {
+          state.ui.mobilePatientOpen = false;
+          render();
+          return true;
+        }
+        if (state.ui.route !== 'inicio') {
+          navigate('inicio');
+          return true;
+        }
+        return false;
+      };
+
+      // Boot
+      render();
+
+      // Register offline Service Worker when served over HTTP(S)
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('sw.js').catch(() => {});
+        });
+      }
+
+    })();
+  </script>
+</body>
+</html>
